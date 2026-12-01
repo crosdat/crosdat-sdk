@@ -25,9 +25,9 @@ export const EmbedModuleKind = {
 export type EmbedModuleKind = (typeof EmbedModuleKind)[keyof typeof EmbedModuleKind];
 
 /**
- * AI assistance integration mode configured by a host application for CROSDAT embeds.
+ * AI assistance integration mode configured by a host application for crosdat embeds.
  *
- * - `crosdat-cloud`: Routes evidence Q&A and voice assistance through CROSDAT's managed gateway.
+ * - `crosdat-cloud`: Routes evidence Q&A and voice assistance through crosdat's managed gateway.
  * - `custom-endpoint`: Routes AI requests to a customer-configured inference endpoint URL.
  * - `host-callbacks`: Delegates AI prompts and voice capture to host-supplied callbacks.
  * - `disabled`: Hides AI assistance triggers while keeping deterministic clinical workflows active.

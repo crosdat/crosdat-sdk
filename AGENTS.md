@@ -28,3 +28,10 @@ Official SDK monorepo for integrating CROSDAT clinical APIs, UI embeds, React ho
 
 - Node 24, pnpm 11.5.2, TypeScript 5.9.2.
 - Format commit messages in imperative present tense without a parenthesised scope (`feat: ...`, `fix: ...`, `chore: ...`, `test: ...`, `docs: ...`, `refactor: ...`). Keep any commit body to one or two concise lines after a blank line; never include test/file counts or co-author trailers.
+
+## Brand naming
+
+- **Full research centre name (in front of "Intellectuals"):** Always uppercase `CROSDAT` (e.g. `CROSDAT Intellectuals Multidisciplinary Research Centre`, `CROSDAT Intellectuals`).
+- **Standalone brand name:** Always lowercase `crosdat` in UI, emails, PDFs, HTML titles, and prose — even at the start of a sentence. Never write Title Case `Crosdat` or standalone all-caps `CROSDAT`.
+- **Product names:** Join single-word or acronym product names directly with no space in lowerCamelCase (`crosdatPikin`, `crosdatLMS`, `crosdatHQ`, `crosdatSDK`). Use a single space only for multi-word product titles (`crosdat HQ Console`, `crosdat Medical Contents Studio`, `crosdat Clinical Learning`).
+- **Code identifiers:** Standard language casing applies to TypeScript symbols (`CrosdatClient`), env vars (`CROSDAT_API_KEY`), and npm scopes (`@crosdat/*`).

@@ -142,7 +142,7 @@ export interface AppearanceVariables {
 }
 
 /**
- * Progressive developer customisation contract for CROSDAT UI embeds.
+ * Progressive developer customisation contract for crosdat UI embeds.
  */
 export interface AppearanceConfig {
   /** Named base preset (`crosdat-light`, `crosdat-dark`, `neutral-clinical`, `high-contrast`). */
@@ -152,7 +152,7 @@ export interface AppearanceConfig {
   /** Semantic slot class overrides keyed by documented element slot names. */
   elements?: Record<string, string>;
   /**
-   * Hides the "Powered by CROSDAT" footer badge when enabled on an eligible
+   * Hides the "Powered by crosdat" footer badge when enabled on an eligible
    * white-label commercial plan. Clinical source citations remain accessible.
    */
   hideBranding?: boolean;
