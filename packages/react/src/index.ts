@@ -3,7 +3,6 @@ export {
   ClinicalCalculatorsEmbed,
   ClinicalEvidenceAskEmbed,
   ClinicalGuideEmbed,
-  ClinicalLearningStationEmbed,
   DosePrescriberEmbed,
   GrowthChartEmbed,
   NeonatalTpnEmbed,
@@ -11,7 +10,6 @@ export {
   type ClinicalCalculatorsEmbedProps,
   type ClinicalEvidenceAskEmbedProps,
   type ClinicalGuideEmbedProps,
-  type ClinicalLearningStationEmbedProps,
   type DosePrescriberEmbedProps,
   type GrowthChartEmbedProps,
 } from './embeds.js';

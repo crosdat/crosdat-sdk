@@ -106,8 +106,6 @@ function createStubTransport(includeEvidence = true): ClinicalTransport {
           })),
         }
       : {}),
-    startClinicalLearningSession: vi.fn(),
-    submitClinicalLearningAttempt: vi.fn(),
   };
 }
 

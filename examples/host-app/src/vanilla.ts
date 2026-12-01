@@ -21,7 +21,6 @@ const doseRoot = document.getElementById('vanilla-dose-root')!;
 const calculatorsRoot = document.getElementById('vanilla-calculators-root')!;
 const tpnRoot = document.getElementById('vanilla-tpn-root')!;
 const guideRoot = document.getElementById('vanilla-guide-root')!;
-const learningRoot = document.getElementById('vanilla-learning-root')!;
 const httpOutputEl = document.getElementById('vanilla-http-output')!;
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -31,7 +30,6 @@ const apiBaseUrl = urlParams.get('apiBaseUrl') ?? 'http://127.0.0.1:18080/api/v1
 
 let doseHandle: MountedClinicalEmbed | null = null;
 let tpnHandle: MountedClinicalEmbed | null = null;
-let learningHandle: MountedClinicalEmbed | null = null;
 let wcClerking: HTMLElement | null = null;
 let wcGrowth: HTMLElement | null = null;
 let wcCalculators: HTMLElement | null = null;
@@ -63,7 +61,6 @@ function applyHostTheme(theme: string, primary: string) {
   }
   doseHandle?.updateAppearance(appearance);
   tpnHandle?.updateAppearance(appearance);
-  learningHandle?.updateAppearance(appearance);
 }
 
 async function runHttpProbe(kind: string) {
@@ -165,7 +162,7 @@ async function mintAndMount() {
       statusEl.textContent = `Mint failed: ${data.error ?? `HTTP ${res.status}`}`;
       return;
     }
-    statusEl.textContent = `Active demo session minted (${data.apiKeyPrefix ?? 'ck_test_*'}) · All 7 embeds ready`;
+    statusEl.textContent = `Active demo session minted (${data.apiKeyPrefix ?? 'ck_test_*'}) · All 6 embeds ready`;
     const theme = themeEl.value;
     const primary = primaryEl.value.trim();
     const appearance = {
@@ -222,18 +219,6 @@ async function mintAndMount() {
       appearance,
       minHeightPx: 480,
       onFeedback: (event) => recordVanillaFeedback('neonatal-tpn', event),
-    });
-
-    learningHandle?.unmount();
-    learningRoot.replaceChildren();
-    learningHandle = mountClinicalEmbed(learningRoot, {
-      embedBaseUrl,
-      apiBaseUrl,
-      module: 'clinical-learning',
-      sessionToken: data.sessionToken,
-      appearance,
-      minHeightPx: 460,
-      onFeedback: (event) => recordVanillaFeedback('clinical-learning', event),
     });
   } finally {
     mintBtnEl.disabled = false;

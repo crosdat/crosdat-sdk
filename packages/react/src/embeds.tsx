@@ -278,33 +278,6 @@ export function ClinicalGuideEmbed({ playbookSlug, ...rest }: ClinicalGuideEmbed
 }
 
 /**
- * Props for {@link ClinicalLearningStationEmbed}, specifying a `scenarioSlug`.
- */
-export interface ClinicalLearningStationEmbedProps extends BaseClinicalEmbedProps {
-  /** Clinical learning scenario slug (for example `'neonatal-sepsis-hypoglycaemia'`). */
-  scenarioSlug?: string;
-}
-
-/**
- * Embedded `PRACTICE` / timed `EXAM` clinical learning (OSCE) station.
- *
- * @param props - Scenario slug, appearance customisation, and grading callbacks.
- * @returns Runtime clinical learning station embed frame.
- */
-export function ClinicalLearningStationEmbed({
-  scenarioSlug,
-  ...rest
-}: ClinicalLearningStationEmbedProps) {
-  return (
-    <ClinicalModuleEmbedFrame
-      {...rest}
-      module={EmbedModuleKind.CLINICAL_LEARNING}
-      targetSlug={scenarioSlug}
-    />
-  );
-}
-
-/**
  * Props for {@link ClinicalEvidenceAskEmbed}, specifying an optional initial
  * `contextSlug` to bias curated guideline retrieval.
  */

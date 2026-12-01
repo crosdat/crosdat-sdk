@@ -4,8 +4,6 @@ import type {
   BiologicalSex,
   ClinicalAiMode,
   ClinicalAlertSeverity,
-  ClinicalLearningDomain,
-  ClinicalLearningMode,
   EmbedModuleKind,
   EvidenceAnswerStatus,
   TelemetryMode,
@@ -683,51 +681,6 @@ export interface GuidelineSearchResult {
   }>;
 }
 
-// -- Clinical Learning (OSCE) Mode --------------------------------------------
-
-/**
- * Request to start a `PRACTICE` or `EXAM` clinical learning station session.
- */
-export interface StartClinicalLearningSessionInput {
-  /** Scenario slug (for example `'neonatal-sepsis-hypoglycaemia'`). */
-  scenarioSlug: string;
-  /** Station mode (`PRACTICE` or timed `EXAM` with server-held `truthSignals`). */
-  mode: ClinicalLearningMode;
-}
-
-/**
- * Learner-safe scenario view returned when a station opens (`truthSignals` and
- * grading keys are stripped by the server in `EXAM` mode).
- */
-export interface ClinicalLearningSessionView {
-  /** Server-tracked attempt session ID. */
-  attemptId: string;
-  /** Scenario slug. */
-  scenarioSlug: string;
-  /** Scenario title. */
-  title: string;
-  /** Operating mode (`PRACTICE` or `EXAM`). */
-  mode: ClinicalLearningMode;
-  /** Time limit in seconds (`EXAM` mode). */
-  timeLimitSeconds: number;
-  /** Opening bedside vignette presented to the learner. */
-  patientVignette: string;
-  /** De-identified patient vitals and anthropometry at presentation. */
-  patient: PatientClinicalContext;
-  /** Initial presenting complaint slug. */
-  complaintSlug: string;
-  /** Structured bedside hints exposed only during `PRACTICE` mode. */
-  practiceHints?: string[];
-  /** Post-review teaching pearls included in `PRACTICE` mode. */
-  teachingPearls?: string[];
-  /** Baseline bedside vitals recorded at scenario presentation. */
-  vitals?: Record<string, number | undefined>;
-  /** Initial history keys pre-revealed by the scenario. */
-  revealedHistoryKeys?: string[];
-  /** Initial physical exam keys pre-revealed by the scenario. */
-  revealedExamKeys?: string[];
-}
-
 // -- Runtime Embed Catalog Summaries ------------------------------------------
 
 /** LMS growth standard table keyed by standard id (`WHO_WEIGHT_FOR_AGE_BOYS_0_5Y`, etc.). */
@@ -771,77 +724,6 @@ export interface GuidelineCatalogEntry {
   category: string;
   ageBands: string[];
   summary: string;
-}
-
-/** Clinical learning OSCE scenario summary for station selection. */
-export interface ClinicalLearningScenarioSummary {
-  slug: string;
-  title: string;
-  difficulty: string;
-  ageBand: string;
-  specialty: string;
-  presentingComplaintSlug?: string;
-}
-
-/**
- * Learner's submitted clinical workup, reasoning matrix, and manual paediatric
- * prescription calculations for deterministic 6-domain grading.
- */
-export interface SubmitClinicalLearningAttemptInput {
-  /** Attempt session ID (or scenario slug when grading locally). */
-  attemptId: string;
-  /** Scenario slug. */
-  scenarioSlug: string;
-  /** History questions asked by the learner (`UPPER_SNAKE_CASE` keys). */
-  historyKeysAsked: string[];
-  /** Physical examination signs checked by the learner (`UPPER_SNAKE_CASE` keys). */
-  examKeysChecked: string[];
-  /** Bedside/lab investigations ordered (`UPPER_SNAKE_CASE` or investigation slugs). */
-  investigationsOrdered: string[];
-  /** Selected primary and differential playbook slugs. */
-  selectedDifferentials: Array<{
-    playbookSlug: string;
-    rank: 'PRIMARY' | 'DIFFERENTIAL';
-    supportingKeysCited: string[];
-  }>;
-  /** Manual paediatric prescriptions written (`mg/kg` -> `mL` calculation check). */
-  prescriptionsWritten: Array<{
-    medicationKey: string;
-    route: string;
-    doseMgPerKgEntered: number;
-    singleDoseMgEntered: number;
-    volumeMlEntered?: number;
-    frequencyLabel: string;
-  }>;
-  /** Danger signs explicitly escalated by the learner. */
-  redFlagsRecognised: string[];
-  /** Elapsed station duration in seconds. */
-  elapsedSeconds: number;
-}
-
-/**
- * Deterministic 6-domain OSCE grading report with guideline citations.
- */
-export interface ClinicalLearningGradeReport {
-  /** Scenario slug graded. */
-  scenarioSlug: string;
-  /** Overall percentage score (`0`–`100`). */
-  overallScore: number;
-  /** True when overall score >= passing threshold AND no critical safety failure occurred. */
-  passed: boolean;
-  /** Per-domain breakdown across all 6 clinical competency domains. */
-  domainScores: Array<{
-    domain: ClinicalLearningDomain;
-    score: number;
-    maxScore: number;
-    feedback: string[];
-  }>;
-  /** Critical danger signs or dosing errors missed by the learner. */
-  criticalSafetyGaps: string[];
-  /** WHO AWaRe antibiotic stewardship feedback on the learner's prescriptions. */
-  stewardshipFeedback: string[];
-  /** Authoritative guideline citations explaining each rubric item. */
-  citations: ClinicalBasisCitation[];
 }
 
 // -- Citation-Locked Clinical Evidence Q&A & Host AI Options ------------------
@@ -960,14 +842,6 @@ export interface ClinicalTransport {
   evaluateCalculator(input: CalculatorEvaluationInput): Promise<CalculatorEvaluationResult>;
   /** Searches curated clinical guidelines and returns cited excerpts. */
   searchGuidelines(input: GuidelineSearchInput): Promise<GuidelineSearchResult>;
-  /** Starts a `PRACTICE` or `EXAM` clinical learning station session. */
-  startClinicalLearningSession(
-    input: StartClinicalLearningSessionInput,
-  ): Promise<ClinicalLearningSessionView>;
-  /** Grades a submitted clinical learning station attempt across 6 domains. */
-  submitClinicalLearningAttempt(
-    input: SubmitClinicalLearningAttemptInput,
-  ): Promise<ClinicalLearningGradeReport>;
   /** Answers a clinical question with citation-locked curated guideline evidence. */
   askClinicalEvidence?(input: AskClinicalEvidenceInput): Promise<AskClinicalEvidenceResult>;
   /** Lists WHO, CDC, preterm, and condition-specific LMS growth chart standards bundled by the gateway. */
@@ -978,8 +852,6 @@ export interface ClinicalTransport {
   listDosingMedications?(): Promise<DosingMedicationSummary[]>;
   /** Lists curated clinical playbooks and guideline hints. */
   listGuidelineCatalog?(): Promise<GuidelineCatalogEntry[]>;
-  /** Lists available OSCE clinical learning scenarios. */
-  listClinicalLearningScenarios?(): Promise<ClinicalLearningScenarioSummary[]>;
   /** Submits PHI-free clinical feedback from an embedded workbench or SDK client. */
   submitFeedback?(input: SubmitEmbedFeedbackInput): Promise<SubmitEmbedFeedbackResult>;
 }

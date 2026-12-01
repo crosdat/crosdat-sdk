@@ -29,7 +29,7 @@ export interface MountClinicalEmbedOptions {
   module: EmbedModuleKind;
   /** Short-lived browser session token minted via `CrosdatClient.createEmbedSession`. */
   sessionToken: string;
-  /** Optional calculator or clinical-learning scenario slug. */
+  /** Optional calculator, playbook, or context slug. */
   targetSlug?: string;
   /** Optional API gateway base URL override (`https://api.example.com/api/v1`). */
   apiBaseUrl?: string;

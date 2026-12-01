@@ -12,9 +12,6 @@ import type {
   CalculatorEvaluationResult,
   CalculatorSummary,
   ClerkingComplaintSummary,
-  ClinicalLearningGradeReport,
-  ClinicalLearningScenarioSummary,
-  ClinicalLearningSessionView,
   ClinicalTransport,
   CreateEmbedSessionInput,
   DifferentialEvaluationResult,
@@ -31,8 +28,6 @@ import type {
   GuidelineSearchResult,
   NeonatalTpnEvaluationInput,
   NeonatalTpnEvaluationResult,
-  StartClinicalLearningSessionInput,
-  SubmitClinicalLearningAttemptInput,
   SubmitEmbedFeedbackInput,
   SubmitEmbedFeedbackResult,
 } from './types.js';
@@ -288,24 +283,6 @@ export class HttpClinicalTransport implements ClinicalTransport {
   }
 
   /** @inheritdoc */
-  public startClinicalLearningSession(
-    input: StartClinicalLearningSessionInput,
-  ): Promise<ClinicalLearningSessionView> {
-    return this.request<ClinicalLearningSessionView>('POST', '/clinical-learning/sessions', input);
-  }
-
-  /** @inheritdoc */
-  public submitClinicalLearningAttempt(
-    input: SubmitClinicalLearningAttemptInput,
-  ): Promise<ClinicalLearningGradeReport> {
-    return this.request<ClinicalLearningGradeReport>(
-      'POST',
-      `/clinical-learning/sessions/${encodeURIComponent(input.attemptId)}/submit`,
-      input,
-    );
-  }
-
-  /** @inheritdoc */
   public listGrowthStandards(keys?: readonly string[]): Promise<GrowthStandardsMap> {
     const path =
       keys && keys.length > 0
@@ -327,11 +304,6 @@ export class HttpClinicalTransport implements ClinicalTransport {
   /** @inheritdoc */
   public listGuidelineCatalog(): Promise<GuidelineCatalogEntry[]> {
     return this.request<GuidelineCatalogEntry[]>('GET', '/guidelines/catalog');
-  }
-
-  /** @inheritdoc */
-  public listClinicalLearningScenarios(): Promise<ClinicalLearningScenarioSummary[]> {
-    return this.request<ClinicalLearningScenarioSummary[]>('GET', '/clinical-learning/scenarios');
   }
 
   /** @inheritdoc */
@@ -413,20 +385,6 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.searchGuidelines(input);
   }
 
-  /** @inheritdoc */
-  public startClinicalLearningSession(
-    input: StartClinicalLearningSessionInput,
-  ): Promise<ClinicalLearningSessionView> {
-    return this.transport.startClinicalLearningSession(input);
-  }
-
-  /** @inheritdoc */
-  public submitClinicalLearningAttempt(
-    input: SubmitClinicalLearningAttemptInput,
-  ): Promise<ClinicalLearningGradeReport> {
-    return this.transport.submitClinicalLearningAttempt(input);
-  }
-
   /**
    * Answers a clinical question with citation-locked curated guideline evidence
    * via `POST /evidence/ask`.
@@ -473,14 +431,6 @@ export class CrosdatClient implements ClinicalTransport {
       throw new Error('Active transport does not implement listGuidelineCatalog()');
     }
     return this.transport.listGuidelineCatalog();
-  }
-
-  /** Lists available OSCE clinical learning scenarios. */
-  public listClinicalLearningScenarios(): Promise<ClinicalLearningScenarioSummary[]> {
-    if (!this.transport.listClinicalLearningScenarios) {
-      throw new Error('Active transport does not implement listClinicalLearningScenarios()');
-    }
-    return this.transport.listClinicalLearningScenarios();
   }
 
   /** Submits PHI-free clinical feedback to `POST /v1/feedback`. */

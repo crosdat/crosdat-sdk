@@ -1,6 +1,6 @@
 # CROSDAT SDK
 
-Official TypeScript, Web Component, React, and Model Context Protocol (MCP) SDKs for integrating **CROSDAT Clinical Intelligence**—deterministic paediatric and neonatal clinical decision support, weight-based dosing, continuous IV infusion recipes, neonatal Total Parenteral Nutrition (TPN), WHO and Fenton growth curves, 34 bedside calculators, 6-vocabulary terminology crosswalks, and OSCE clinical learning stations.
+Official TypeScript, Web Component, React, and Model Context Protocol (MCP) SDKs for integrating **CROSDAT Clinical Intelligence**—deterministic paediatric and neonatal clinical decision support, weight-based dosing, continuous IV infusion recipes, neonatal Total Parenteral Nutrition (TPN), WHO and Fenton growth curves, 34 bedside calculators, and 6-vocabulary terminology crosswalks.
 
 ## Packages
 
@@ -8,7 +8,7 @@ Official TypeScript, Web Component, React, and Model Context Protocol (MCP) SDKs
 | --- | --- | --- |
 | [`@crosdat/sdk`](./packages/sdk) | Typed HTTP + RFC 9449 DPoP client, pluggable `ClinicalTransport`, and request/response DTOs | Zero |
 | [`@crosdat/embed`](./packages/embed) | Framework-free `<crosdat-clinical-embed>` Web Component, `mountClinicalEmbed`, and verified `postMessage` bridge | `@crosdat/sdk` |
-| [`@crosdat/react`](./packages/react) | `<CrosdatClinicalProvider>`, eight `<*Embed />` components, and `@crosdat/react/headless` zero-DOM hooks | `@crosdat/embed`, `@crosdat/sdk` (`react >= 18` peer) |
+| [`@crosdat/react`](./packages/react) | `<CrosdatClinicalProvider>`, seven `<*Embed />` components, and `@crosdat/react/headless` zero-DOM hooks | `@crosdat/embed`, `@crosdat/sdk` (`react >= 18` peer) |
 | [`@crosdat/mcp`](./packages/mcp) | Model Context Protocol (MCP) server (`crosdat-mcp`, `2025-06-18` Streamable-HTTP + stdio) and extensible tool registry | `@crosdat/sdk` |
 
 ## Architecture & Security Model
@@ -97,7 +97,6 @@ export function PaediatricChart({ sessionToken }: { sessionToken: string }) {
 - `dose-prescriber` (`<DosePrescriberEmbed />`) — Weight-, age-, and indication-specific dosing, max-dose capping, continuous IV infusion recipes, ISMP Tall-Man lettering, and WHO AWaRe stewardship badges.
 - `neonatal-tpn` (`<NeonatalTpnEmbed />`) — Neonatal parenteral nutrition compounding, GIR, osmolarity, and calcium-phosphate safety checks.
 - `clinical-guide` (`<ClinicalGuideEmbed />`) — Cited clinical playbooks with ICD-11, SNOMED CT GPS, ICD-10, LOINC, RxNorm, and WHO ATC codes.
-- `clinical-learning` (`<ClinicalLearningStationEmbed />`) — `PRACTICE` and timed `EXAM` OSCE simulation stations with deterministic 6-domain grading.
 - `evidence-ask` (`<ClinicalEvidenceAskEmbed />`) — Citation-locked clinical reference evidence explorer backed by curated guidelines and deterministic tools.
 
 ## Workspace Commands

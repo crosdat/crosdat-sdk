@@ -20,7 +20,6 @@ export const EmbedModuleKind = {
   DOSE_PRESCRIBER: 'dose-prescriber',
   NEONATAL_TPN: 'neonatal-tpn',
   CLINICAL_GUIDE: 'clinical-guide',
-  CLINICAL_LEARNING: 'clinical-learning',
   EVIDENCE_ASK: 'evidence-ask',
 } as const;
 export type EmbedModuleKind = (typeof EmbedModuleKind)[keyof typeof EmbedModuleKind];
@@ -75,31 +74,6 @@ export const AppearanceThemePreset = {
   HIGH_CONTRAST: 'high-contrast',
 } as const;
 export type AppearanceThemePreset = (typeof AppearanceThemePreset)[keyof typeof AppearanceThemePreset];
-
-/**
- * Operating mode for a clinical learning (OSCE) station session.
- *
- * - `PRACTICE`: Immediate coaching, rationale hints, and rubric feedback.
- * - `EXAM`: Timed assessment with hidden ground-truth signals until submission.
- */
-export const ClinicalLearningMode = {
-  PRACTICE: 'PRACTICE',
-  EXAM: 'EXAM',
-} as const;
-export type ClinicalLearningMode = (typeof ClinicalLearningMode)[keyof typeof ClinicalLearningMode];
-
-/**
- * Six competency domains graded in a clinical learning (OSCE) station attempt.
- */
-export const ClinicalLearningDomain = {
-  HISTORY: 'HISTORY',
-  EXAMINATION: 'EXAMINATION',
-  INVESTIGATIONS: 'INVESTIGATIONS',
-  DIAGNOSIS_REASONING: 'DIAGNOSIS_REASONING',
-  PRESCRIBING_STEWARDSHIP: 'PRESCRIBING_STEWARDSHIP',
-  SAFETY_RED_FLAGS: 'SAFETY_RED_FLAGS',
-} as const;
-export type ClinicalLearningDomain = (typeof ClinicalLearningDomain)[keyof typeof ClinicalLearningDomain];
 
 /**
  * WHO 2025 AWaRe antibiotic stewardship classification categories.

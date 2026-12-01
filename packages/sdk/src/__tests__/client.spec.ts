@@ -127,8 +127,6 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
       listCalculators: vi.fn(async () => []),
       evaluateCalculator: vi.fn(),
       searchGuidelines: vi.fn(),
-      startClinicalLearningSession: vi.fn(),
-      submitClinicalLearningAttempt: vi.fn(),
     };
 
     const client = createCrosdatClient({ transport: customTransport });

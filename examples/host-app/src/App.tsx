@@ -3,7 +3,6 @@ import {
   ClerkingEmbed,
   ClinicalCalculatorsEmbed,
   ClinicalGuideEmbed,
-  ClinicalLearningStationEmbed,
   CrosdatClinicalProvider,
   DosePrescriberEmbed,
   GrowthChartEmbed,
@@ -494,21 +493,6 @@ export function App() {
                 onOutput={(out) => pushEvent('react:output', 'clinical-guide', out)}
                 onFeedback={(event) => pushEvent('feedback', 'clinical-guide', event)}
                 onError={(err) => pushEvent('react:error', 'clinical-guide', err)}
-              />
-            </section>
-
-            <section className="host-panel" data-testid="embed-clinical-learning">
-              <div className="host-panel-head">
-                <h2>React: ClinicalLearningStationEmbed</h2>
-                <span className="host-badge">module: clinical-learning</span>
-              </div>
-              <ClinicalLearningStationEmbed
-                iframeTitle="Clinical Learning Station"
-                minHeightPx={480}
-                onReady={(info) => pushEvent('react:ready', info.module, info)}
-                onOutput={(out) => pushEvent('react:output', 'clinical-learning', out)}
-                onFeedback={(event) => pushEvent('feedback', 'clinical-learning', event)}
-                onError={(err) => pushEvent('react:error', 'clinical-learning', err)}
               />
             </section>
 

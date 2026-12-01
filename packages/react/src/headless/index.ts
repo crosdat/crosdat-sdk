@@ -3,8 +3,6 @@ import type {
   AskClinicalEvidenceResult,
   CalculatorEvaluationInput,
   CalculatorEvaluationResult,
-  ClinicalLearningGradeReport,
-  ClinicalLearningSessionView,
   DifferentialEvaluationResult,
   DoseEvaluationInput,
   DoseEvaluationResult,
@@ -13,8 +11,6 @@ import type {
   GrowthEvaluationResult,
   NeonatalTpnEvaluationInput,
   NeonatalTpnEvaluationResult,
-  StartClinicalLearningSessionInput,
-  SubmitClinicalLearningAttemptInput,
 } from '@crosdat/sdk';
 import { useCallback, useState } from 'react';
 import { useCrosdatClinical } from '../provider.js';
@@ -169,59 +165,4 @@ export function useClinicalEvidenceAsk() {
     [client, facilityOverrides],
   );
   return useAsyncAction(runner);
-}
-
-/**
- * Zero-DOM headless hook managing both session start and 6-domain submission
- * grading for `PRACTICE` and `EXAM` clinical learning stations.
- *
- * @returns Session state, grade report, `startSession`, and `submitAttempt`.
- */
-export function useClinicalLearningStation() {
-  const { client } = useCrosdatClinical();
-  const [session, setSession] = useState<ClinicalLearningSessionView | null>(null);
-  const [gradeReport, setGradeReport] = useState<ClinicalLearningGradeReport | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-
-  const startSession = useCallback(
-    async (input: StartClinicalLearningSessionInput): Promise<ClinicalLearningSessionView> => {
-      setIsLoading(true);
-      setError(null);
-      setGradeReport(null);
-      try {
-        const started = await client.startClinicalLearningSession(input);
-        setSession(started);
-        return started;
-      } catch (err) {
-        const normalized = err instanceof Error ? err : new Error(String(err));
-        setError(normalized);
-        throw normalized;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [client],
-  );
-
-  const submitAttempt = useCallback(
-    async (input: SubmitClinicalLearningAttemptInput): Promise<ClinicalLearningGradeReport> => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const report = await client.submitClinicalLearningAttempt(input);
-        setGradeReport(report);
-        return report;
-      } catch (err) {
-        const normalized = err instanceof Error ? err : new Error(String(err));
-        setError(normalized);
-        throw normalized;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [client],
-  );
-
-  return { session, gradeReport, isLoading, error, startSession, submitAttempt };
 }

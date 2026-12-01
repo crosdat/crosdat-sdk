@@ -6,7 +6,6 @@ import {
   useClerkingSession,
   useClinicalCalculator,
   useClinicalEvidenceAsk,
-  useClinicalLearningStation,
   useDosePrescriber,
   useGrowthChart,
   useNeonatalTpn,
@@ -16,7 +15,6 @@ import {
   ClinicalCalculatorsEmbed,
   ClinicalEvidenceAskEmbed,
   ClinicalGuideEmbed,
-  ClinicalLearningStationEmbed,
   CrosdatClinicalProvider,
   DosePrescriberEmbed,
   GrowthChartEmbed,
@@ -107,30 +105,11 @@ function createMockTransport(): ClinicalTransport {
       topEvidenceScore: 0.92,
       latencyMs: 140,
     })),
-    startClinicalLearningSession: vi.fn(async (input) => ({
-      attemptId: 'att_01',
-      scenarioSlug: input.scenarioSlug,
-      title: 'Neonatal Sepsis & Hypoglycaemia',
-      mode: input.mode,
-      timeLimitSeconds: 600,
-      patientVignette: '2-day-old lethargic newborn.',
-      patient: { ageDays: 2, sex: 'MALE' as const, weightKg: 2.8 },
-      complaintSlug: 'neonatal-danger-signs',
-    })),
-    submitClinicalLearningAttempt: vi.fn(async (input) => ({
-      scenarioSlug: input.scenarioSlug,
-      overallScore: 91,
-      passed: true,
-      domainScores: [],
-      criticalSafetyGaps: [],
-      stewardshipFeedback: [],
-      citations: [],
-    })),
   };
 }
 
 describe('@crosdat/react components and headless clinical hooks', () => {
-  it('mounts all eight <*Embed /> components inside CrosdatClinicalProvider', () => {
+  it('mounts all seven <*Embed /> components inside CrosdatClinicalProvider', () => {
     const transport = createMockTransport();
     const client = createCrosdatClient({ transport });
 
@@ -147,7 +126,6 @@ describe('@crosdat/react components and headless clinical hooks', () => {
         <DosePrescriberEmbed medicationKey="amoxicillin" />
         <NeonatalTpnEmbed />
         <ClinicalGuideEmbed playbookSlug="severe-malaria" />
-        <ClinicalLearningStationEmbed scenarioSlug="neonatal-sepsis-hypoglycaemia" />
         <ClinicalEvidenceAskEmbed
           contextSlug="severe-malaria"
           ai={{ mode: 'crosdat-cloud', voiceEnabled: true }}
@@ -156,17 +134,16 @@ describe('@crosdat/react components and headless clinical hooks', () => {
     );
 
     const iframes = container.querySelectorAll('iframe');
-    expect(iframes).toHaveLength(8);
+    expect(iframes).toHaveLength(7);
     expect(iframes[0]?.src).toContain('/clerking#crosdat=');
     expect(iframes[1]?.src).toContain('/growth-chart#crosdat=');
     expect(iframes[2]?.src).toContain('/clinical-calculators#crosdat=');
     expect(iframes[3]?.src).toContain('/dose-prescriber#crosdat=');
     expect(iframes[4]?.src).toContain('/neonatal-tpn#crosdat=');
     expect(iframes[5]?.src).toContain('/clinical-guide#crosdat=');
-    expect(iframes[6]?.src).toContain('/clinical-learning#crosdat=');
-    expect(iframes[7]?.src).toContain('/evidence-ask#crosdat=');
+    expect(iframes[6]?.src).toContain('/evidence-ask#crosdat=');
 
-    const evidenceHash = iframes[7]!.src.slice(iframes[7]!.src.indexOf('#crosdat='));
+    const evidenceHash = iframes[6]!.src.slice(iframes[6]!.src.indexOf('#crosdat='));
     window.history.replaceState(null, '', `/embed/evidence-ask${evidenceHash}`);
     const decodedEvidence = consumeBootstrapFragment(window);
     expect(decodedEvidence?.targetSlug).toBe('severe-malaria');
@@ -379,27 +356,6 @@ describe('@crosdat/react components and headless clinical hooks', () => {
       });
     });
     expect(tpnHook.result.current.data?.estimatedOsmolarityMosmPerL).toBe(780);
-
-    const osceHook = renderHook(() => useClinicalLearningStation(), { wrapper });
-    await act(async () => {
-      await osceHook.result.current.startSession({
-        scenarioSlug: 'neonatal-sepsis-hypoglycaemia',
-        mode: 'PRACTICE',
-      });
-      await osceHook.result.current.submitAttempt({
-        attemptId: 'att_01',
-        scenarioSlug: 'neonatal-sepsis-hypoglycaemia',
-        historyKeysAsked: ['POOR_FEEDING'],
-        examKeysChecked: ['LETHARGY'],
-        investigationsOrdered: ['BLOOD_GLUCOSE'],
-        selectedDifferentials: [],
-        prescriptionsWritten: [],
-        redFlagsRecognised: ['LETHARGY'],
-        elapsedSeconds: 240,
-      });
-    });
-    expect(osceHook.result.current.session?.attemptId).toBe('att_01');
-    expect(osceHook.result.current.gradeReport?.passed).toBe(true);
 
     const evidenceHook = renderHook(() => useClinicalEvidenceAsk(), { wrapper });
     await act(async () => {

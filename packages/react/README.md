@@ -1,6 +1,6 @@
 # `@crosdat/react`
 
-React components (`<CrosdatClinicalProvider>` + eight `<*Embed />` components) and zero-DOM headless clinical hooks (`@crosdat/react/headless`) for React 18 and React 19 applications.
+React components (`<CrosdatClinicalProvider>` + seven `<*Embed />` components) and zero-DOM headless clinical hooks (`@crosdat/react/headless`) for React 18 and React 19 applications.
 
 ## Installation
 
@@ -16,7 +16,6 @@ pnpm add @crosdat/react @crosdat/sdk
 - `<DosePrescriberEmbed medicationKey="..." />`
 - `<NeonatalTpnEmbed />`
 - `<ClinicalGuideEmbed playbookSlug="..." />`
-- `<ClinicalLearningStationEmbed scenarioSlug="..." />`
 - `<ClinicalEvidenceAskEmbed contextSlug="..." />`
 
 ## Zero-DOM Headless Hooks (`@crosdat/react/headless`)
@@ -29,7 +28,6 @@ Build completely bespoke EHR forms and clinical workflows while delegating deter
 - `useClinicalCalculator()`
 - `useNeonatalTpn()`
 - `useClinicalEvidenceAsk()`
-- `useClinicalLearningStation()`
 
 ```tsx
 import { useDosePrescriber } from '@crosdat/react/headless';
