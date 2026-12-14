@@ -1,5 +1,7 @@
+import { DEFAULT_EMBED_BASE_URL } from '@crosdat/embed';
 import {
   CrosdatClient,
+  DEFAULT_API_BASE_URL,
   createCrosdatClient,
   type AppearanceConfig,
   type FacilityClinicalOverridesInput,
@@ -14,7 +16,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 export interface CrosdatClinicalContextValue {
   /** Configured SDK client instance (HTTP + DPoP or custom transport). */
   client: CrosdatClient;
-  /** Runtime embed host base URL (for example `https://embed.crosdat.com`). */
+  /** Runtime embed host base URL (defaults to `https://embed.crosdat.com`). */
   embedBaseUrl: string;
   /** Optional API gateway base URL passed to mounted embed frames. */
   apiBaseUrl?: string;
@@ -36,10 +38,10 @@ const CrosdatClinicalContext = createContext<CrosdatClinicalContextValue | null>
 export interface CrosdatClinicalProviderProps {
   /** Optional pre-constructed `CrosdatClient`. Created from `apiBaseUrl` if omitted. */
   client?: CrosdatClient;
-  /** Base API URL used when constructing a default `CrosdatClient`. */
+  /** Base API URL used when constructing a default `CrosdatClient` (defaults to `https://api.crosdat.com/api/v1`). */
   apiBaseUrl?: string;
-  /** Runtime embed host base URL where `/embed/:module` bundles are served. */
-  embedBaseUrl: string;
+  /** Runtime embed host base URL where `/embed/:module` bundles are served (defaults to `https://embed.crosdat.com`). */
+  embedBaseUrl?: string;
   /** Short-lived browser session bearer token. */
   sessionToken: string;
   /** Global 4-tier appearance tokens, presets, and `hideBranding` setting. */
@@ -48,7 +50,7 @@ export interface CrosdatClinicalProviderProps {
   facilityOverrides?: FacilityClinicalOverridesInput;
   /** Optional callback receiving PHI-sanitized UI analytics events. */
   onAnalyticsEvent?: (event: SanitizedAnalyticsEvent) => void;
-  /** React subtree consuming CROSDAT embeds or headless hooks. */
+  /** React subtree consuming crosdat embeds or headless hooks. */
   children: ReactNode;
 }
 
@@ -60,19 +62,26 @@ export interface CrosdatClinicalProviderProps {
  * @returns Context provider element.
  */
 export function CrosdatClinicalProvider(props: CrosdatClinicalProviderProps) {
+  const resolvedEmbedBaseUrl = props.embedBaseUrl ?? DEFAULT_EMBED_BASE_URL;
+  const resolvedApiBaseUrl =
+    props.apiBaseUrl ??
+    (resolvedEmbedBaseUrl === DEFAULT_EMBED_BASE_URL
+      ? DEFAULT_API_BASE_URL
+      : `${resolvedEmbedBaseUrl.replace(/\/embed\/?$/, '')}/api/v1`);
+
   const resolvedClient = useMemo(() => {
     if (props.client) return props.client;
     return createCrosdatClient({
-      baseUrl: props.apiBaseUrl ?? `${props.embedBaseUrl.replace(/\/embed\/?$/, '')}/api/v1`,
+      baseUrl: resolvedApiBaseUrl,
       sessionToken: props.sessionToken,
       enableDpop: true,
     });
-  }, [props.client, props.apiBaseUrl, props.embedBaseUrl, props.sessionToken]);
+  }, [props.client, resolvedApiBaseUrl, props.sessionToken]);
 
   const value = useMemo<CrosdatClinicalContextValue>(
     () => ({
       client: resolvedClient,
-      embedBaseUrl: props.embedBaseUrl,
+      embedBaseUrl: resolvedEmbedBaseUrl,
       apiBaseUrl: props.apiBaseUrl,
       sessionToken: props.sessionToken,
       appearance: props.appearance,
@@ -81,7 +90,7 @@ export function CrosdatClinicalProvider(props: CrosdatClinicalProviderProps) {
     }),
     [
       resolvedClient,
-      props.embedBaseUrl,
+      resolvedEmbedBaseUrl,
       props.apiBaseUrl,
       props.sessionToken,
       props.appearance,
@@ -101,7 +110,7 @@ export function CrosdatClinicalProvider(props: CrosdatClinicalProviderProps) {
  * Returns the active {@link CrosdatClinicalContextValue} from the nearest
  * {@link CrosdatClinicalProvider}.
  *
- * @returns Active CROSDAT client, embed base URL, session token, and defaults.
+ * @returns Active crosdat client, embed base URL, session token, and defaults.
  */
 export function useCrosdatClinical(): CrosdatClinicalContextValue {
   const ctx = useContext(CrosdatClinicalContext);

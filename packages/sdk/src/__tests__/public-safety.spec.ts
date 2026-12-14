@@ -83,4 +83,41 @@ describe('public repository hygiene and boundary guardrails', () => {
       expect(text, `${filePath} must use const-object enums`).not.toMatch(/\benum\s+[A-Z]/);
     }
   });
+
+  it('keeps Official MCP Registry server.json, Context7, Claude marketplace, and package.json SEO metadata valid', () => {
+    const serverJson = JSON.parse(readFileSync(join(REPO_ROOT, 'server.json'), 'utf8')) as {
+      name: string;
+      description: string;
+      packages: Array<{ identifier: string }>;
+      remotes: Array<{ type: string; url: string }>;
+    };
+    const mcpPkg = JSON.parse(
+      readFileSync(join(REPO_ROOT, 'packages/mcp/package.json'), 'utf8'),
+    ) as { mcpName?: string; homepage?: string };
+    expect(mcpPkg.mcpName).toBe(serverJson.name);
+    expect(serverJson.description.length).toBeLessThanOrEqual(100);
+    expect(serverJson.packages[0]?.identifier).toBe('@crosdat/mcp');
+    expect(serverJson.remotes[0]?.url).toBe('https://api.crosdat.com/v1/mcp');
+
+    const context7 = JSON.parse(readFileSync(join(REPO_ROOT, 'context7.json'), 'utf8')) as {
+      projectTitle: string;
+      folders: string[];
+    };
+    expect(context7.projectTitle).toBe('crosdat SDK');
+    expect(context7.folders).toContain('packages');
+
+    const marketplace = JSON.parse(
+      readFileSync(join(REPO_ROOT, '.claude-plugin/marketplace.json'), 'utf8'),
+    ) as { plugins: Array<{ skills: string[] }> };
+    expect(marketplace.plugins[0]?.skills).toContain('./skills/crosdat-sdk');
+    expect(existsSync(join(REPO_ROOT, 'skills/crosdat-sdk/SKILL.md'))).toBe(true);
+
+    for (const pkgName of ['sdk', 'embed', 'react', 'mcp']) {
+      const pkg = JSON.parse(
+        readFileSync(join(REPO_ROOT, 'packages', pkgName, 'package.json'), 'utf8'),
+      ) as { homepage?: string; keywords?: string[] };
+      expect(pkg.homepage).toMatch(/^https:\/\/crosdat\.com\/docs\//);
+      expect(pkg.keywords?.length ?? 0).toBeGreaterThanOrEqual(5);
+    }
+  });
 });

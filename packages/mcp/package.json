@@ -2,7 +2,26 @@
   "name": "@crosdat/mcp",
   "mcpName": "com.crosdat/clinical",
   "version": "0.1.0",
-  "description": "Model Context Protocol (MCP) clinical knowledge server and extensible tool registry for CROSDAT.",
+  "description": "Model Context Protocol (MCP) server exposing deterministic crosdat paediatric dosing, neonatal TPN, growth charts, and cited clinical evidence tools.",
+  "homepage": "https://crosdat.com/docs/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crosdat/crosdat-sdk.git",
+    "directory": "packages/mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/crosdat/crosdat-sdk/issues"
+  },
+  "author": "crosdat",
+  "keywords": [
+    "crosdat",
+    "mcp",
+    "model-context-protocol",
+    "clinical-decision-support",
+    "paediatric-dosing",
+    "neonatal-tpn",
+    "healthcare-ai"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

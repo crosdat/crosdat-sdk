@@ -33,14 +33,19 @@ import type {
 } from './types.js';
 
 /**
+ * Public commercial REST API gateway base URL for crosdat Clinical Intelligence.
+ */
+export const DEFAULT_API_BASE_URL = 'https://api.crosdat.com/api/v1' as const;
+
+/**
  * Configuration options for {@link HttpClinicalTransport} and {@link createCrosdatClient}.
  */
 export interface HttpClinicalTransportOptions {
   /**
-   * Base URL of the CROSDAT Clinical API gateway (for example
+   * Base URL of the crosdat Clinical API gateway (defaults to
    * `https://api.crosdat.com/api/v1`). Trailing slashes are stripped automatically.
    */
-  baseUrl: string;
+  baseUrl?: string;
   /**
    * Server-to-server licensee API key (`ck_live_*` or `ck_test_*`).
    * Never embed long-lived `ck_live_*` secret keys in public browser bundles;
@@ -93,12 +98,12 @@ export class HttpClinicalTransport implements ClinicalTransport {
   private dpopNonce?: string;
 
   /**
-   * Creates an HTTP transport targeting a CROSDAT Clinical Intelligence gateway.
+   * Creates an HTTP transport targeting a crosdat Clinical Intelligence gateway.
    *
    * @param options - Gateway URL, credentials, DPoP settings, and retry policy.
    */
-  constructor(options: HttpClinicalTransportOptions) {
-    this.baseUrl = options.baseUrl.replace(/\/+$/g, '');
+  constructor(options: HttpClinicalTransportOptions = {}) {
+    this.baseUrl = (options.baseUrl ?? DEFAULT_API_BASE_URL).replace(/\/+$/g, '');
     this.apiKey = options.apiKey;
     this.sessionToken = options.sessionToken;
     this.enableDpop = options.enableDpop ?? Boolean(options.sessionToken);

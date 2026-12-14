@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-import { createCrosdatClient } from '@crosdat/sdk';
+import { DEFAULT_API_BASE_URL, createCrosdatClient } from '@crosdat/sdk';
 import { createClinicalKnowledgeMcpServer, runMcpStdioServer } from './server.js';
 
 /**
- * Starts the standalone CROSDAT Clinical Knowledge MCP server over stdio using
+ * Starts the standalone crosdat Clinical Knowledge MCP server over stdio using
  * `CROSDAT_API_KEY` and `CROSDAT_API_BASE_URL` environment variables.
  *
  * @param env - Process environment dictionary (defaults to `process.env`).
+ * @param io - Optional readable/writable streams for testing stdio transport.
  * @returns Cleanup callback closing the stdio listener.
  */
 export function startCliMcpServer(
@@ -20,7 +21,7 @@ export function startCliMcpServer(
     );
     process.exit(1);
   }
-  const baseUrl = env.CROSDAT_API_BASE_URL ?? 'https://api.crosdat.com/api/v1';
+  const baseUrl = env.CROSDAT_API_BASE_URL ?? DEFAULT_API_BASE_URL;
   const client = createCrosdatClient({
     baseUrl,
     apiKey,

@@ -1,7 +1,26 @@
 {
   "name": "@crosdat/embed",
   "version": "0.1.0",
-  "description": "Zero-framework Web Component and verified postMessage iframe bridge for CROSDAT runtime clinical embeds.",
+  "description": "Framework-free Web Component and origin-verified postMessage iframe bridge for crosdat runtime clinical embeds.",
+  "homepage": "https://crosdat.com/docs/embeds",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crosdat/crosdat-sdk.git",
+    "directory": "packages/embed"
+  },
+  "bugs": {
+    "url": "https://github.com/crosdat/crosdat-sdk/issues"
+  },
+  "author": "crosdat",
+  "keywords": [
+    "crosdat",
+    "web-components",
+    "clinical-embed",
+    "growth-chart",
+    "dose-calculator",
+    "neonatal-tpn",
+    "iframe-bridge"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

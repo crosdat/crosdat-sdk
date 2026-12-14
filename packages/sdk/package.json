@@ -1,7 +1,27 @@
 {
   "name": "@crosdat/sdk",
   "version": "0.1.0",
-  "description": "Typed TypeScript HTTP, DPoP, and pluggable transport client for the CROSDAT Clinical Intelligence API.",
+  "description": "Zero-dependency TypeScript HTTP, RFC 9449 DPoP, and pluggable transport client for the crosdat clinical intelligence API.",
+  "homepage": "https://crosdat.com/docs/sdk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crosdat/crosdat-sdk.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/crosdat/crosdat-sdk/issues"
+  },
+  "author": "crosdat",
+  "keywords": [
+    "crosdat",
+    "clinical-decision-support",
+    "paediatric-dosing",
+    "neonatal-tpn",
+    "growth-charts",
+    "dpop",
+    "healthcare-sdk",
+    "typescript"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

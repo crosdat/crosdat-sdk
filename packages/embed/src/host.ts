@@ -19,19 +19,24 @@ import {
 } from './protocol.js';
 
 /**
- * Options passed to {@link mountClinicalEmbed} when mounting a CROSDAT runtime
+ * Public commercial runtime embed host URL for crosdat UI embeds.
+ */
+export const DEFAULT_EMBED_BASE_URL = 'https://embed.crosdat.com' as const;
+
+/**
+ * Options passed to {@link mountClinicalEmbed} when mounting a crosdat runtime
  * clinical UI inside any DOM container.
  */
 export interface MountClinicalEmbedOptions {
-  /** Base runtime embed host URL (for example `https://embed.crosdat.com`). */
-  embedBaseUrl: string;
+  /** Base runtime embed host URL (defaults to `https://embed.crosdat.com`). */
+  embedBaseUrl?: string;
   /** Module to mount (`growth-chart`, `clerking`, `dose-prescriber`, etc.). */
   module: EmbedModuleKind;
   /** Short-lived browser session token minted via `CrosdatClient.createEmbedSession`. */
   sessionToken: string;
   /** Optional calculator, playbook, or context slug. */
   targetSlug?: string;
-  /** Optional API gateway base URL override (`https://api.example.com/api/v1`). */
+  /** Optional API gateway base URL override (`https://api.crosdat.com/api/v1`). */
   apiBaseUrl?: string;
   /** Optional host AI integration options (`crosdat-cloud`, `custom-endpoint`, `host-callbacks`, or `disabled`). */
   ai?: ClinicalAiHostOptions;
@@ -89,7 +94,7 @@ function generateNonce(): string {
 }
 
 /**
- * Mounts a sandboxed, auto-resizing CROSDAT runtime clinical UI iframe inside
+ * Mounts a sandboxed, auto-resizing crosdat runtime clinical UI iframe inside
  * `container`, authenticating via zero-cookie `#fragment` bootstrap and
  * enforcing strict `origin` + `channelNonce` verification on `postMessage`.
  *
@@ -101,8 +106,9 @@ export function mountClinicalEmbed(
   container: HTMLElement,
   options: MountClinicalEmbedOptions,
 ): MountedClinicalEmbed {
+  const resolvedEmbedBaseUrl = (options.embedBaseUrl ?? DEFAULT_EMBED_BASE_URL).replace(/\/+$/g, '');
   const parsedEmbedUrl = new URL(
-    `${options.embedBaseUrl.replace(/\/+$/g, '')}/${encodeURIComponent(options.module)}`,
+    `${resolvedEmbedBaseUrl}/${encodeURIComponent(options.module)}`,
     globalThis.location?.origin ?? 'https://localhost',
   );
   const targetOrigin = parsedEmbedUrl.origin;
@@ -340,10 +346,10 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
   private remount(): void {
     this.mounted?.unmount();
     this.mounted = null;
-    const embedBaseUrl = this.getAttribute('embed-base-url');
+    const embedBaseUrl = this.getAttribute('embed-base-url') ?? DEFAULT_EMBED_BASE_URL;
     const module = this.getAttribute('module') as EmbedModuleKind | null;
     const sessionToken = this.getAttribute('session-token');
-    if (!embedBaseUrl || !module || !sessionToken) {
+    if (!module || !sessionToken) {
       return;
     }
     this.mounted = mountClinicalEmbed(this, {

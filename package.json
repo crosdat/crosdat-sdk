@@ -1,7 +1,15 @@
 {
   "name": "crosdat-sdk",
   "private": true,
-  "description": "Official public TypeScript, Web Component, React, and MCP SDKs for the CROSDAT Clinical Intelligence Platform.",
+  "description": "Official public TypeScript, Web Component, React, and MCP SDKs for the crosdat clinical intelligence platform.",
+  "homepage": "https://crosdat.com/docs/sdk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crosdat/crosdat-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/crosdat/crosdat-sdk/issues"
+  },
   "scripts": {
     "build": "turbo run build",
     "changeset": "changeset",

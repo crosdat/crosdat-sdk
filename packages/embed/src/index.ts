@@ -1,5 +1,6 @@
 export {
   CrosdatClinicalEmbedElement,
+  DEFAULT_EMBED_BASE_URL,
   mountClinicalEmbed,
   registerClinicalEmbedElement,
   type MountClinicalEmbedOptions,

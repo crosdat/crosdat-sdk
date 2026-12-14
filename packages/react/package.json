@@ -1,7 +1,26 @@
 {
   "name": "@crosdat/react",
   "version": "0.1.0",
-  "description": "React components and zero-DOM headless clinical hooks for the CROSDAT Clinical Intelligence Platform.",
+  "description": "React 18/19 embed components and zero-DOM headless clinical hooks for the crosdat clinical intelligence platform.",
+  "homepage": "https://crosdat.com/docs/embeds",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crosdat/crosdat-sdk.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/crosdat/crosdat-sdk/issues"
+  },
+  "author": "crosdat",
+  "keywords": [
+    "crosdat",
+    "react",
+    "clinical-decision-support",
+    "headless-hooks",
+    "paediatric-dosing",
+    "growth-charts",
+    "neonatal-tpn"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

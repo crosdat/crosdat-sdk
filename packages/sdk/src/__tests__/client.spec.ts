@@ -334,4 +334,23 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
     expect(bearerHeaders.Authorization).toBe('Bearer ck_test_evidence');
     expect(bearerHeaders.DPoP).toBeUndefined();
   });
+
+  it('defaults baseUrl to https://api.crosdat.com/api/v1 when omitted', async () => {
+    const urls: string[] = [];
+    const fetchFn: typeof fetch = vi.fn(async (input) => {
+      urls.push(typeof input === 'string' ? input : input.toString());
+      return new Response(JSON.stringify({ data: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const client = createCrosdatClient({
+      apiKey: 'ck_test_default',
+      enableDpop: false,
+      fetchFn,
+    });
+    await client.listCalculators();
+    expect(urls[0]).toBe('https://api.crosdat.com/api/v1/calculators');
+  });
 });

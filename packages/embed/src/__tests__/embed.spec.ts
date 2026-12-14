@@ -361,4 +361,18 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     mounted.unmount();
     container.remove();
   });
+
+  it('defaults embedBaseUrl to https://embed.crosdat.com when omitted', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+
+    const mounted = mountClinicalEmbed(container, {
+      module: EmbedModuleKind.DOSE_PRESCRIBER,
+      sessionToken: 'tok_default_url',
+    });
+    expect(mounted.iframe.src).toContain('https://embed.crosdat.com/dose-prescriber#crosdat=');
+
+    mounted.unmount();
+    container.remove();
+  });
 });

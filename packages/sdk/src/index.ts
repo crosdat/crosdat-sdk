@@ -1,5 +1,6 @@
 export {
   CrosdatClient,
+  DEFAULT_API_BASE_URL,
   HttpClinicalTransport,
   createCrosdatClient,
   type HttpClinicalTransportOptions,
