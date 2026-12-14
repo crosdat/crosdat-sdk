@@ -1,0 +1,31 @@
+{
+  "name": "crosdat-sdk",
+  "owner": {
+    "name": "crosdat",
+    "email": "hello@crosdat.com"
+  },
+  "metadata": {
+    "description": "Official crosdat SDK, runtime clinical embeds, headless React hooks, and MCP integration skills.",
+    "version": "0.1.0",
+    "homepage": "https://crosdat.com/docs/sdk"
+  },
+  "plugins": [
+    {
+      "name": "crosdat-sdk",
+      "source": "./",
+      "description": "Scaffold @crosdat/sdk DPoP clients, @crosdat/embed Web Components, @crosdat/react embeds and headless hooks, and @crosdat/mcp clinical knowledge servers.",
+      "version": "0.1.0",
+      "category": "healthcare",
+      "keywords": [
+        "clinical-decision-support",
+        "paediatric-dosing",
+        "neonatal-tpn",
+        "growth-charts",
+        "mcp",
+        "dpop"
+      ],
+      "strict": false,
+      "skills": ["./skills/crosdat-sdk"]
+    }
+  ]
+}

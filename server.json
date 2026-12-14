@@ -1,0 +1,53 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.crosdat/clinical",
+  "title": "crosdat clinical knowledge mcp",
+  "description": "Deterministic paediatric dosing, neonatal TPN, WHO growth charts, and cited clinical evidence MCP.",
+  "repository": {
+    "url": "https://github.com/crosdat/crosdat-sdk",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@crosdat/mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CROSDAT_API_KEY",
+          "description": "Server-side crosdat API licensee key (ck_live_* or ck_test_*).",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "CROSDAT_API_BASE_URL",
+          "description": "Optional crosdat API gateway base URL override.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false,
+          "default": "https://api.crosdat.com/api/v1"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.crosdat.com/v1/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "DPoP or Bearer licensee credential for the crosdat clinical gateway.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

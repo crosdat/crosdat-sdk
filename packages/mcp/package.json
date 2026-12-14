@@ -1,5 +1,6 @@
 {
   "name": "@crosdat/mcp",
+  "mcpName": "com.crosdat/clinical",
   "version": "0.1.0",
   "description": "Model Context Protocol (MCP) clinical knowledge server and extensible tool registry for CROSDAT.",
   "type": "module",

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "crosdat SDK",
+  "description": "Official TypeScript SDK, Web Components, React embeds, headless clinical hooks, and MCP server for crosdat clinical decision support, paediatric dosing, neonatal TPN, growth charts, and citation-locked evidence Q&A.",
+  "folders": ["packages", "examples", "skills"],
+  "excludeFolders": ["**/node_modules", "**/dist", "**/.turbo", "**/__tests__"],
+  "excludeFiles": ["CHANGELOG.md", "AGENTS.md"],
+  "rules": [
+    "Never embed server-side ck_live_* or ck_test_* API keys in browser code; exchange them on your backend via client.createEmbedSession() for a short-lived browser sessionToken bound to a non-extractable WebCrypto ECDSA P-256 DPoP thumbprint.",
+    "Use @crosdat/sdk for typed HTTP + RFC 9449 DPoP clients, @crosdat/embed for framework-free <crosdat-clinical-embed> Web Components, @crosdat/react for React 18/19 embeds and @crosdat/react/headless hooks, and @crosdat/mcp for Model Context Protocol (2025-06-18 Streamable-HTTP and stdio) clinical servers.",
+    "Always pass de-identified biological inputs (ageDays, sex, weightKg, heightCm, gestationalAgeDays, allergyKeys) to clinical APIs and MCP tools; never send patient names, hospital numbers, or contact details.",
+    "Default commercial endpoints are https://api.crosdat.com/api/v1 (REST), https://api.crosdat.com/v1/mcp (Streamable-HTTP MCP), and https://embed.crosdat.com (runtime embeds)."
+  ]
+}
