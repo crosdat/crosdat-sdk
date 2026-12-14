@@ -1,6 +1,8 @@
 # `@crosdat/sdk`
 
-Zero-dependency TypeScript client, RFC 9449 DPoP proof signer/verifier, and typed domain contracts for the CROSDAT Clinical Intelligence API.
+`@crosdat/sdk` is the zero-dependency TypeScript client, RFC 9449 DPoP proof signer/verifier, and typed domain contract library for the **crosdat** clinical intelligence API (`https://api.crosdat.com/api/v1`).
+
+Full documentation: [https://crosdat.com/docs/sdk](https://crosdat.com/docs/sdk)
 
 ## Installation
 
@@ -10,6 +12,7 @@ pnpm add @crosdat/sdk
 
 ## Highlights
 
+- **Commercial Default Endpoint (`DEFAULT_API_BASE_URL`)** — Defaults `baseUrl` to `https://api.crosdat.com/api/v1` while allowing custom gateway overrides.
 - **RFC 9449 DPoP Proof-of-Possession (`@crosdat/sdk/dpop`)** — Generates non-extractable WebCrypto ECDSA P-256 keypairs (`createDpopKeyPair`), computes RFC 7638 JWK SHA-256 thumbprints (`computeJwkThumbprint`), signs per-request `dpop+jwt` proofs with `ath` and `DPoP-Nonce` rotation (`signDpopProof`), and verifies proofs cryptographically (`verifyDpopProof`).
 - **Complete Clinical Surface** — Typed methods for `createEmbedSession`, `evaluateDifferentials`, `evaluateDose`, `evaluateNeonatalTpn`, `evaluateGrowth`, `listCalculators`, `evaluateCalculator`, `searchGuidelines`, and `askClinicalEvidence` (`POST /evidence/ask`).
 - **Host AI & Evidence Contracts** — Exports `EmbedModuleKind.EVIDENCE_ASK`, `ClinicalAiMode`, `EvidenceAnswerStatus`, and `ClinicalAiHostOptions` for configuring citation-locked Q&A and voice assistance.
@@ -20,8 +23,8 @@ pnpm add @crosdat/sdk
 ```ts
 import { createCrosdatClient } from '@crosdat/sdk';
 
+// Uses DEFAULT_API_BASE_URL ('https://api.crosdat.com/api/v1') when baseUrl is omitted.
 const client = createCrosdatClient({
-  baseUrl: 'https://api.crosdat.com/api/v1',
   apiKey: process.env.CROSDAT_API_KEY,
 });
 

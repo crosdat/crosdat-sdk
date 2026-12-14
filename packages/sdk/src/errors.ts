@@ -1,11 +1,11 @@
 /**
- * Structured HTTP error thrown by `HttpClinicalTransport` when the CROSDAT API
+ * Structured HTTP error thrown by `HttpClinicalTransport` when the crosdat API
  * gateway returns a non-2xx status code.
  */
 export class CrosdatApiError extends Error {
   /** HTTP status code returned by the gateway (for example `401`, `429`). */
   public readonly status: number;
-  /** Stable machine-readable CROSDAT error code when present in response JSON. */
+  /** Stable machine-readable crosdat error code when present in response JSON. */
   public readonly code: string;
   /** Optional server correlation identifier (`X-Request-ID` / `X-Trace-Id`). */
   public readonly requestId?: string;

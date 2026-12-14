@@ -1,6 +1,8 @@
 # `@crosdat/embed`
 
-Framework-free HTML Custom Element (`<crosdat-clinical-embed>`), imperative DOM mounter (`mountClinicalEmbed`), and origin + nonce verified `postMessage` bridge (`@crosdat/embed/frame`) for CROSDAT runtime clinical modules.
+`@crosdat/embed` provides a framework-free HTML Custom Element (`<crosdat-clinical-embed>`), imperative DOM mounter (`mountClinicalEmbed`), and origin + nonce verified `postMessage` bridge (`@crosdat/embed/frame`) for **crosdat** runtime clinical modules served from `https://embed.crosdat.com`.
+
+Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/embeds)
 
 ## Installation
 
@@ -13,8 +15,8 @@ pnpm add @crosdat/embed @crosdat/sdk
 ```ts
 import { mountClinicalEmbed } from '@crosdat/embed';
 
+// embedBaseUrl defaults to DEFAULT_EMBED_BASE_URL ('https://embed.crosdat.com').
 const embed = mountClinicalEmbed(document.getElementById('chart')!, {
-  embedBaseUrl: 'https://embed.crosdat.com',
   module: 'growth-chart',
   sessionToken,
   patientContext: { ageDays: 365, sex: 'FEMALE', weightKg: 8.9, heightCm: 73.2 },
@@ -45,4 +47,4 @@ registerClinicalEmbedElement();
 ></crosdat-clinical-embed>
 ```
 
-Dispatches `crosdat:ready`, `crosdat:output`, `crosdat:alert`, `crosdat:analytics`, and `crosdat:error` DOM `CustomEvent`s.
+Dispatches `crosdat:ready`, `crosdat:output`, `crosdat:alert`, `crosdat:analytics`, `crosdat:feedback`, and `crosdat:error` DOM `CustomEvent`s.

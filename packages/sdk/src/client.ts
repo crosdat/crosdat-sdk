@@ -325,7 +325,7 @@ export class HttpClinicalTransport implements ClinicalTransport {
 }
 
 /**
- * High-level CROSDAT Clinical Intelligence SDK client wrapping any
+ * High-level crosdat Clinical Intelligence SDK client wrapping any
  * {@link ClinicalTransport} (HTTP + DPoP by default, or a custom transport
  * for sandboxes, edge adapters, and automated tests).
  */

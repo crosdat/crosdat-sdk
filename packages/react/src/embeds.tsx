@@ -13,7 +13,7 @@ import { useEffect, useRef } from 'react';
 import { useCrosdatClinical } from './provider.js';
 
 /**
- * Shared props supported across all CROSDAT React `<*Embed />` components.
+ * Shared props supported across all crosdat React `<*Embed />` components.
  */
 export interface BaseClinicalEmbedProps<TOutput = unknown> {
   /** Optional container CSS class name on the host wrapper `<div>`. */

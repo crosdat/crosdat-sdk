@@ -1,6 +1,8 @@
 # `@crosdat/react`
 
-React components (`<CrosdatClinicalProvider>` + seven `<*Embed />` components) and zero-DOM headless clinical hooks (`@crosdat/react/headless`) for React 18 and React 19 applications.
+`@crosdat/react` provides `<CrosdatClinicalProvider>`, seven managed `<*Embed />` iframe components, and zero-DOM headless clinical hooks (`@crosdat/react/headless`) for React 18 and React 19 applications integrating **crosdat** clinical intelligence.
+
+Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/embeds)
 
 ## Installation
 
@@ -9,6 +11,8 @@ pnpm add @crosdat/react @crosdat/sdk
 ```
 
 ## Managed Runtime Embeds (`@crosdat/react`)
+
+`<CrosdatClinicalProvider>` defaults `embedBaseUrl` to `https://embed.crosdat.com` and `apiBaseUrl` to `https://api.crosdat.com/api/v1`:
 
 - `<ClerkingEmbed />`
 - `<GrowthChartEmbed />`
@@ -20,7 +24,7 @@ pnpm add @crosdat/react @crosdat/sdk
 
 ## Zero-DOM Headless Hooks (`@crosdat/react/headless`)
 
-Build completely bespoke EHR forms and clinical workflows while delegating deterministic medical calculations, max-dose caps, z-scores, citation-locked evidence Q&A, and 6-vocabulary terminology attribution to CROSDAT:
+Build completely bespoke EHR forms and clinical workflows while delegating deterministic medical calculations, max-dose caps, z-scores, citation-locked evidence Q&A, and coded terminology attribution to **crosdat**:
 
 - `useClerkingSession()`
 - `useDosePrescriber()`

@@ -1,16 +1,18 @@
 # `@crosdat/mcp`
 
-Model Context Protocol (MCP) server and extensible tool registry grounding AI clinical agents in deterministic CROSDAT paediatric and neonatal calculations rather than free-text mental arithmetic.
+`@crosdat/mcp` is the Model Context Protocol (MCP) server and extensible tool registry grounding AI clinical agents in deterministic **crosdat** paediatric and neonatal calculations, growth curves, and citation-locked clinical evidence rather than free-text mental arithmetic.
+
+Full documentation: [https://crosdat.com/docs/mcp](https://crosdat.com/docs/mcp) · Remote Streamable-HTTP endpoint: `https://api.crosdat.com/v1/mcp`
 
 ## Exposed Reference Clinical Tools
 
-1. `search_guidelines` — Retrieves cited excerpts from curated paediatric/neonatal guidelines, playbooks, and monographs.
+1. `search_guidelines` — Retrieves cited excerpts from curated paediatric and neonatal guidelines, playbooks, and monographs.
 2. `ask_clinical_evidence` — Answers clinical questions with citation-locked curated reference evidence, inline `[n]` citations, and deterministic tool calculations (`POST /evidence/ask`).
-3. `evaluate_triage_and_differentials` — Evaluates emergency/priority danger signs, next discriminating bedside questions, and ranked differentials with ICD-11, SNOMED CT, and LOINC codes.
+3. `evaluate_triage_and_differentials` — Evaluates emergency and priority danger signs, next discriminating bedside questions, and ranked differentials with ICD-11, SNOMED CT, and LOINC codes.
 4. `calculate_paediatric_dose` — Computes weight-, age-, and indication-specific doses, max-dose ceilings, measurable `mL` volumes, continuous IV infusion recipes, and WHO AWaRe categories.
 5. `calculate_neonatal_tpn` — Computes neonatal parenteral nutrition compounding volumes, GIR, osmolarity, and calcium-phosphate safety alerts.
 6. `compute_growth_zscore` — Computes anthropometric z-scores and percentiles across WHO Child Growth (0–19y), CDC Growth (0–20y including 2022 extended BMI), Fenton Preterm (22–50w), INTERGROWTH-21st, Down syndrome, and Turner syndrome references.
-7. `run_clinical_calculator` — Runs any of the 34 deterministic bedside clinical calculators.
+7. `run_clinical_calculator` — Runs deterministic bedside clinical calculators (Apgar, Ballard, Downes, Silverman-Andersen, Blantyre, pSOFA, Schwartz eGFR, Holliday-Segar, Bhutani bilirubin, and more).
 
 ## Transports & Protocol Versions
 

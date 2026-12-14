@@ -11,7 +11,7 @@ export const BiologicalSex = {
 export type BiologicalSex = (typeof BiologicalSex)[keyof typeof BiologicalSex];
 
 /**
- * Runtime UI module identifiers exposed by CROSDAT clinical embeds.
+ * Runtime UI module identifiers exposed by crosdat clinical embeds.
  */
 export const EmbedModuleKind = {
   CLERKING: 'clerking',
@@ -64,7 +64,7 @@ export const TelemetryMode = {
 export type TelemetryMode = (typeof TelemetryMode)[keyof typeof TelemetryMode];
 
 /**
- * Built-in visual theme presets supported by CROSDAT runtime UI embeds.
+ * Built-in visual theme presets supported by crosdat runtime UI embeds.
  */
 export const AppearanceThemePreset = {
   CROSDAT_LIGHT: 'crosdat-light',

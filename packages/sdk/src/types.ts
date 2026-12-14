@@ -25,12 +25,12 @@ export interface CodedTerm {
   display: string;
   /** Optional term type (such as RxNorm `IN`, `MIN`, `SCD`, `SCDF`). */
   tty?: string;
-  /** Semantic fit between the CROSDAT concept and the external code. */
+  /** Semantic fit between the crosdat concept and the external code. */
   match?: 'EXACT' | 'BROADER' | 'NARROWER';
 }
 
 /**
- * Evidence provenance attached to every clinical output returned by CROSDAT.
+ * Evidence provenance attached to every clinical output returned by crosdat.
  */
 export interface ClinicalBasisCitation {
   /** Stable identifier of the cited clinical authority within the bundle. */
@@ -112,7 +112,7 @@ export interface FacilityClinicalOverridesInput {
 
 /**
  * Design-token variables accepted by `AppearanceConfig.variables` for theming
- * embedded CROSDAT clinical modules without writing custom CSS stylesheets.
+ * embedded crosdat clinical modules without writing custom CSS stylesheets.
  */
 export interface AppearanceVariables {
   /** Primary brand accent colour (CSS colour value, e.g. `#0f766e`). */
@@ -214,7 +214,7 @@ export interface SubmitEmbedFeedbackResult {
 }
 
 /**
- * PHI-free clinical feedback event emitted from an embedded CROSDAT module to
+ * PHI-free clinical feedback event emitted from an embedded crosdat module to
  * the host application.
  */
 export interface ClinicalFeedbackEvent {
@@ -802,7 +802,7 @@ export interface AskClinicalEvidenceResult {
 }
 
 /**
- * Host EHR configuration controlling AI assistance capabilities inside CROSDAT
+ * Host EHR configuration controlling AI assistance capabilities inside crosdat
  * runtime UI embeds.
  */
 export interface ClinicalAiHostOptions {
@@ -822,7 +822,7 @@ export interface ClinicalAiHostOptions {
  * Transport abstraction underlying `CrosdatClient` and `@crosdat/mcp`.
  *
  * Defaults to `HttpClinicalTransport` (HTTPS + RFC 9449 DPoP against the
- * CROSDAT Clinical API). Custom implementations can be injected for unit
+ * crosdat Clinical API). Custom implementations can be injected for unit
  * testing, sandboxes, or custom network adapters.
  */
 export interface ClinicalTransport {

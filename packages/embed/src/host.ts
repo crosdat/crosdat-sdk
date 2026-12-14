@@ -249,7 +249,7 @@ export function mountClinicalEmbed(
 
 /**
  * Framework-agnostic HTML Custom Element (`<crosdat-clinical-embed>`) for
- * mounting CROSDAT clinical modules in plain HTML, Vue, Angular, Svelte, or PHP
+ * mounting crosdat clinical modules in plain HTML, Vue, Angular, Svelte, or PHP
  * hospital portals without React.
  */
 export class CrosdatClinicalEmbedElement extends HTMLElement {

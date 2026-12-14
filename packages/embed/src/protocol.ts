@@ -11,13 +11,13 @@ import type {
 } from '@crosdat/sdk';
 
 /**
- * Protocol discriminator string stamped on every CROSDAT `postMessage` envelope.
+ * Protocol discriminator string stamped on every crosdat `postMessage` envelope.
  */
 export const CROSDAT_EMBED_CHANNEL = 'crosdat.clinical.embed.v1' as const;
 
 /**
  * Message types sent from the host page (`@crosdat/embed`) into the runtime
- * CROSDAT iframe.
+ * crosdat iframe.
  */
 export const HostToFrameMessageKind = {
   UPDATE_APPEARANCE: 'UPDATE_APPEARANCE',
@@ -30,7 +30,7 @@ export type HostToFrameMessageKind =
   (typeof HostToFrameMessageKind)[keyof typeof HostToFrameMessageKind];
 
 /**
- * Message types emitted from the runtime CROSDAT iframe back to the host page.
+ * Message types emitted from the runtime crosdat iframe back to the host page.
  */
 export const FrameToHostMessageKind = {
   READY: 'READY',

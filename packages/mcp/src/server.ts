@@ -9,7 +9,7 @@ import {
 
 /**
  * Ordered list of MCP protocol revisions supported by {@link ClinicalKnowledgeMcpServer},
- * from newest (`2025-06-18` Streamable-HTTP) to legacy (`2024-11-05`).
+ * from newest (`2025-06-18` Streamable-HTTP) to earlier (`2024-11-05`).
  */
 export const SUPPORTED_MCP_PROTOCOL_VERSIONS = [
   '2025-06-18',
@@ -159,7 +159,7 @@ function readHeader(
 
 /**
  * Extensible Model Context Protocol (MCP) server exposing the 7 stateless
- * CROSDAT reference clinical knowledge tools and allowing downstream hosts to
+ * crosdat reference clinical knowledge tools and allowing downstream hosts to
  * compose additional domain tools via {@link registerTool}.
  */
 export class ClinicalKnowledgeMcpServer {

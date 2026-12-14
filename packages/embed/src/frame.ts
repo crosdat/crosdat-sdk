@@ -105,7 +105,7 @@ export interface EmbedFrameReceiverHandle {
 }
 
 /**
- * Initializes the iframe-side receiver inside CROSDAT's `/embed/:module` runtime
+ * Initializes the iframe-side receiver inside crosdat's `/embed/:module` runtime
  * host. Consumes and scrubs the `#crosdat=...` bootstrap fragment, applies
  * initial CSS tokens, validates `event.origin` + `channelNonce` on every inbound
  * message, and observes document height automatically.

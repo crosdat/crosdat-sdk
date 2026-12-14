@@ -1,15 +1,24 @@
-# CROSDAT SDK
+# crosdatSDK
 
-Official TypeScript, Web Component, React, and Model Context Protocol (MCP) SDKs for integrating **CROSDAT Clinical Intelligence**—deterministic paediatric and neonatal clinical decision support, weight-based dosing, continuous IV infusion recipes, neonatal Total Parenteral Nutrition (TPN), WHO and Fenton growth curves, 34 bedside calculators, and 6-vocabulary terminology crosswalks.
+**crosdatSDK** is the official public TypeScript, Web Component, React, and Model Context Protocol (MCP) SDK suite for integrating **crosdat Clinical Intelligence**—deterministic paediatric and neonatal clinical decision support, weight-based dosing, continuous IV infusion recipes, neonatal Total Parenteral Nutrition (TPN), WHO/CDC/Fenton/INTERGROWTH-21st growth curves, bedside clinical calculators, citation-locked evidence Q&A, and coded medical terminology crosswalks.
+
+Documentation: [SDK Docs](https://crosdat.com/docs/sdk) · [Embeds Docs](https://crosdat.com/docs/embeds) · [MCP Docs](https://crosdat.com/docs/mcp)
 
 ## Packages
 
-| Package | Purpose | Runtime Dependencies |
-| --- | --- | --- |
-| [`@crosdat/sdk`](./packages/sdk) | Typed HTTP + RFC 9449 DPoP client, pluggable `ClinicalTransport`, and request/response DTOs | Zero |
-| [`@crosdat/embed`](./packages/embed) | Framework-free `<crosdat-clinical-embed>` Web Component, `mountClinicalEmbed`, and verified `postMessage` bridge | `@crosdat/sdk` |
-| [`@crosdat/react`](./packages/react) | `<CrosdatClinicalProvider>`, seven `<*Embed />` components, and `@crosdat/react/headless` zero-DOM hooks | `@crosdat/embed`, `@crosdat/sdk` (`react >= 18` peer) |
-| [`@crosdat/mcp`](./packages/mcp) | Model Context Protocol (MCP) server (`crosdat-mcp`, `2025-06-18` Streamable-HTTP + stdio) and extensible tool registry | `@crosdat/sdk` |
+| Package | Purpose | Docs | Runtime Dependencies |
+| --- | --- | --- | --- |
+| [`@crosdat/sdk`](./packages/sdk) | Typed HTTP + RFC 9449 DPoP client (`DEFAULT_API_BASE_URL`), pluggable `ClinicalTransport`, and request/response DTOs | [SDK Docs](https://crosdat.com/docs/sdk) | Zero |
+| [`@crosdat/embed`](./packages/embed) | Framework-free `<crosdat-clinical-embed>` Web Component, `mountClinicalEmbed` (`DEFAULT_EMBED_BASE_URL`), and verified `postMessage` bridge | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/sdk` |
+| [`@crosdat/react`](./packages/react) | `<CrosdatClinicalProvider>`, seven `<*Embed />` components, and `@crosdat/react/headless` zero-DOM hooks | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/embed`, `@crosdat/sdk` (`react >= 18` peer) |
+| [`@crosdat/mcp`](./packages/mcp) | Model Context Protocol (MCP) server (`crosdat-mcp`, `2025-06-18` Streamable-HTTP + stdio) and extensible tool registry | [MCP Docs](https://crosdat.com/docs/mcp) | `@crosdat/sdk` |
+
+## AI Discovery & Agent Tooling
+
+- **Official MCP Registry manifest:** [`server.json`](./server.json) (`com.crosdat/clinical`, matching `mcpName` in [`packages/mcp/package.json`](./packages/mcp/package.json))
+- **Remote Streamable-HTTP MCP:** `https://api.crosdat.com/v1/mcp`
+- **Context7 indexing config:** [`context7.json`](./context7.json)
+- **Portable Agent Skill & Claude Plugin Marketplace:** [`skills/crosdat-sdk/SKILL.md`](./skills/crosdat-sdk/SKILL.md) and [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)
 
 ## Architecture & Security Model
 
@@ -26,8 +35,8 @@ Official TypeScript, Web Component, React, and Model Context Protocol (MCP) SDKs
 ```ts
 import { createCrosdatClient } from '@crosdat/sdk';
 
+// Defaults to https://api.crosdat.com/api/v1
 const crosdat = createCrosdatClient({
-  baseUrl: 'https://api.crosdat.com/api/v1',
   apiKey: process.env.CROSDAT_API_KEY,
 });
 
@@ -92,8 +101,8 @@ export function PaediatricChart({ sessionToken }: { sessionToken: string }) {
 ## Available Embed Modules
 
 - `clerking` (`<ClerkingEmbed />`) — Structured paediatric and neonatal clerking, danger-sign triage, and ranked differentials.
-- `growth-chart` (`<GrowthChartEmbed />`) — Interactive WHO Child Growth (0–19 years), CDC (2–20 years), and Fenton Preterm (22–50 weeks) charts (16 charts total).
-- `clinical-calculators` (`<ClinicalCalculatorsEmbed />`) — 34 deterministic bedside calculators (Apgar, Ballard, Downes, Silverman-Andersen, Blantyre, pSOFA, Schwartz eGFR, Holliday-Segar, Bhutani, and more).
+- `growth-chart` (`<GrowthChartEmbed />`) — Interactive WHO Child Growth (0–19 years), CDC (0–20 years including 2022 extended BMI), Fenton Preterm (22–50 weeks), INTERGROWTH-21st, Down syndrome, and Turner syndrome charts.
+- `clinical-calculators` (`<ClinicalCalculatorsEmbed />`) — Deterministic bedside clinical calculators (Apgar, Ballard, Downes, Silverman-Andersen, Blantyre, pSOFA, Schwartz eGFR, Holliday-Segar, Bhutani bilirubin, and more).
 - `dose-prescriber` (`<DosePrescriberEmbed />`) — Weight-, age-, and indication-specific dosing, max-dose capping, continuous IV infusion recipes, ISMP Tall-Man lettering, and WHO AWaRe stewardship badges.
 - `neonatal-tpn` (`<NeonatalTpnEmbed />`) — Neonatal parenteral nutrition compounding, GIR, osmolarity, and calcium-phosphate safety checks.
 - `clinical-guide` (`<ClinicalGuideEmbed />`) — Cited clinical playbooks with ICD-11, SNOMED CT GPS, ICD-10, LOINC, RxNorm, and WHO ATC codes.
@@ -103,9 +112,9 @@ export function PaediatricChart({ sessionToken }: { sessionToken: string }) {
 
 ```bash
 pnpm install
-pnpm build
-pnpm check-types
-pnpm test
+pnpm -r build
+pnpm -r check-types
+pnpm -r test
 ```
 
 See [`examples/`](./examples) for runnable vanilla HTML, React EHR, and MCP configuration templates.

@@ -65,7 +65,7 @@ function useAsyncAction<TInput, TResult>(
 
 /**
  * Zero-DOM headless hook for driving custom clerking & differential UIs with
- * thin-slice CROSDAT evaluations.
+ * thin-slice crosdat evaluations.
  *
  * @returns Reactive state (`data`, `isLoading`, `error`) and `evaluate(input)`.
  */
@@ -84,7 +84,7 @@ export function useClerkingSession() {
 
 /**
  * Zero-DOM headless hook for building custom paediatric/neonatal prescribing UIs
- * backed by CROSDAT's weight-based dose & continuous infusion engine.
+ * backed by crosdat's weight-based dose & continuous infusion engine.
  *
  * @returns Reactive state (`data`, `isLoading`, `error`) and `evaluate(input)`.
  */

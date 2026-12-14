@@ -11,7 +11,7 @@ import type {
 } from '@crosdat/sdk';
 
 /**
- * Canonical tool names exposed by the stateless CROSDAT Clinical Knowledge MCP server.
+ * Canonical tool names exposed by the stateless crosdat Clinical Knowledge MCP server.
  */
 export const ClinicalMcpToolName = {
   SEARCH_GUIDELINES: 'search_guidelines',
@@ -404,7 +404,7 @@ export function buildReferenceClinicalMcpTools(
     {
       name: ClinicalMcpToolName.RUN_CLINICAL_CALCULATOR,
       description:
-        'Executes one of the 34 deterministic bedside clinical calculators (such as apgar, ballard-maturational, downes-rds, silverman-andersen, blantyre-coma-scale, paediatric-gcs, psofa, holiday-segar-fluids, bedside-schwartz-egfr, bhutani-bilirubin).',
+        'Executes deterministic bedside clinical calculators (such as apgar, ballard-maturational, downes-rds, silverman-andersen, blantyre-coma-scale, paediatric-gcs, psofa, holiday-segar-fluids, bedside-schwartz-egfr, bhutani-bilirubin).',
       inputSchema: {
         type: 'object',
         properties: {
