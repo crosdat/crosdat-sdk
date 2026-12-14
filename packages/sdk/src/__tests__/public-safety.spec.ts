@@ -97,7 +97,7 @@ describe('public repository hygiene and boundary guardrails', () => {
     expect(mcpPkg.mcpName).toBe(serverJson.name);
     expect(serverJson.description.length).toBeLessThanOrEqual(100);
     expect(serverJson.packages[0]?.identifier).toBe('@crosdat/mcp');
-    expect(serverJson.remotes[0]?.url).toBe('https://api.crosdat.com/v1/mcp');
+    expect(serverJson.remotes[0]?.url).toBe('https://api.crosdat.com/api/v1/mcp');
 
     const context7 = JSON.parse(readFileSync(join(REPO_ROOT, 'context7.json'), 'utf8')) as {
       projectTitle: string;

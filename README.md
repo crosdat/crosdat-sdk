@@ -16,7 +16,7 @@ Documentation: [SDK Docs](https://crosdat.com/docs/sdk) · [Embeds Docs](https:/
 ## AI Discovery & Agent Tooling
 
 - **Official MCP Registry manifest:** [`server.json`](./server.json) (`com.crosdat/clinical`, matching `mcpName` in [`packages/mcp/package.json`](./packages/mcp/package.json))
-- **Remote Streamable-HTTP MCP:** `https://api.crosdat.com/v1/mcp`
+- **Remote Streamable-HTTP MCP:** `https://api.crosdat.com/api/v1/mcp`
 - **Context7 indexing config:** [`context7.json`](./context7.json)
 - **Portable Agent Skill & Claude Plugin Marketplace:** [`skills/crosdat-sdk/SKILL.md`](./skills/crosdat-sdk/SKILL.md) and [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)
 

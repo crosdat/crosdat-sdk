@@ -2,7 +2,7 @@
 
 `@crosdat/mcp` is the Model Context Protocol (MCP) server and extensible tool registry grounding AI clinical agents in deterministic **crosdat** paediatric and neonatal calculations, growth curves, and citation-locked clinical evidence rather than free-text mental arithmetic.
 
-Full documentation: [https://crosdat.com/docs/mcp](https://crosdat.com/docs/mcp) · Remote Streamable-HTTP endpoint: `https://api.crosdat.com/v1/mcp`
+Full documentation: [https://crosdat.com/docs/mcp](https://crosdat.com/docs/mcp) · Remote Streamable-HTTP endpoint: `https://api.crosdat.com/api/v1/mcp`
 
 ## Exposed Reference Clinical Tools
 

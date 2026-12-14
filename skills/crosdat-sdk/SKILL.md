@@ -20,7 +20,7 @@ Use this skill when scaffolding or integrating **crosdat** clinical capabilities
 
 1. **Keep `ck_live_*` and `ck_test_*` server-side only.** Mint short-lived browser `sessionToken`s from your backend with `client.createEmbedSession({ module, origin, dpopJwkThumbprint })`.
 2. **Send de-identified biological parameters only.** Pass `ageDays`, `sex`, `weightKg`, `heightCm`, `headCircumferenceCm`, `muacCm`, `gestationalAgeDays`, and `allergyKeys`. Never transmit names, hospital numbers, phone numbers, or addresses.
-3. **Use commercial defaults.** Production REST API: `https://api.crosdat.com/api/v1`; Streamable-HTTP MCP: `https://api.crosdat.com/v1/mcp`; runtime embeds: `https://embed.crosdat.com`.
+3. **Use commercial defaults.** Production REST API: `https://api.crosdat.com/api/v1`; Streamable-HTTP MCP: `https://api.crosdat.com/api/v1/mcp`; runtime embeds: `https://embed.crosdat.com`.
 
 ## 1. Server-Side Session Minting (`@crosdat/sdk`)
 
@@ -103,4 +103,4 @@ Configure Claude Desktop, Cursor, Codex, or Windsurf over stdio:
 }
 ```
 
-Or connect directly over Streamable-HTTP (`2025-06-18`) at `https://api.crosdat.com/v1/mcp` or embed `handleMcpHttpRequest(createClinicalKnowledgeMcpServer({ transport }), req)` inside any Node server.
+Or connect directly over Streamable-HTTP (`2025-06-18`) at `https://api.crosdat.com/api/v1/mcp` or embed `handleMcpHttpRequest(createClinicalKnowledgeMcpServer({ transport }), req)` inside any Node server.
