@@ -66,6 +66,52 @@ export function App() {
     document.documentElement.style.setProperty('--host-accent', primaryColor || '#0f766e');
   }, [theme, primaryColor]);
 
+  const handleThemeChange = useCallback((next: AppearanceThemePreset, _origin?: { x: number; y: number }) => {
+    const vtDoc = document as Omit<Document, 'startViewTransition'> & {
+      startViewTransition?: (cb: () => void) => { readonly ready: Promise<void>; readonly finished: Promise<void> };
+    };
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const commit = () => {
+      document.documentElement.setAttribute('data-host-theme', next);
+      setTheme(next);
+    };
+    if (vtDoc.startViewTransition && !reducedMotion) {
+      const startX = window.innerWidth;
+      const startY = 0;
+      const root = document.documentElement;
+      root.classList.add('theme-transitioning');
+      const maxRadius = Math.hypot(startX + 150, window.innerHeight + 105) * 1.05;
+      const transition = vtDoc.startViewTransition(commit);
+      transition.ready
+        .then(() => {
+          root.animate(
+            [
+              { offset: 0, clipPath: `circle(0px at ${startX}px ${startY}px)` },
+              {
+                offset: 0.44,
+                clipPath: `circle(${(maxRadius * 0.46).toFixed(1)}px at ${(startX + 96).toFixed(1)}px ${(startY - 68).toFixed(1)}px)`,
+              },
+              {
+                offset: 1,
+                clipPath: `circle(${maxRadius.toFixed(1)}px at ${(startX + 150).toFixed(1)}px ${(startY - 105).toFixed(1)}px)`,
+              },
+            ],
+            {
+              duration: 820,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          );
+        })
+        .catch(() => {});
+      transition.finished.finally(() => {
+        root.classList.remove('theme-transitioning');
+      });
+      return;
+    }
+    commit();
+  }, []);
+
   const pushEvent = (kind: string, module: string | undefined, detail: unknown) => {
     const entry = { kind, module, detail };
     window.__crosdatHostEvents = [...(window.__crosdatHostEvents ?? []), entry];
@@ -268,7 +314,13 @@ export function App() {
           <select
             className="host-select"
             value={theme}
-            onChange={(e) => setTheme(e.target.value as AppearanceThemePreset)}
+            onChange={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              handleThemeChange(e.target.value as AppearanceThemePreset, {
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+              });
+            }}
           >
             {THEME_LABELS.map((item) => (
               <option key={item.value} value={item.value}>
