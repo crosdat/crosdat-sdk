@@ -26,6 +26,10 @@ import type {
   GuidelineCatalogEntry,
   GuidelineSearchInput,
   GuidelineSearchResult,
+  ImmunisationSchedule,
+  InvestigationEvaluationInput,
+  InvestigationEvaluationResult,
+  InvestigationSummary,
   NeonatalTpnEvaluationInput,
   NeonatalTpnEvaluationResult,
   SubmitEmbedFeedbackInput,
@@ -312,6 +316,27 @@ export class HttpClinicalTransport implements ClinicalTransport {
   }
 
   /** @inheritdoc */
+  public listInvestigations(): Promise<InvestigationSummary[]> {
+    return this.request<InvestigationSummary[]>('GET', '/investigations');
+  }
+
+  /** @inheritdoc */
+  public evaluateInvestigation(
+    input: InvestigationEvaluationInput,
+  ): Promise<InvestigationEvaluationResult> {
+    return this.request<InvestigationEvaluationResult>(
+      'POST',
+      `/investigations/${encodeURIComponent(input.investigationKey)}/evaluate`,
+      input,
+    );
+  }
+
+  /** @inheritdoc */
+  public getImmunisationSchedule(): Promise<ImmunisationSchedule> {
+    return this.request<ImmunisationSchedule>('GET', '/immunisations/schedule');
+  }
+
+  /** @inheritdoc */
   public submitFeedback(input: SubmitEmbedFeedbackInput): Promise<SubmitEmbedFeedbackResult> {
     return this.request<SubmitEmbedFeedbackResult>('POST', '/feedback', input);
   }
@@ -436,6 +461,32 @@ export class CrosdatClient implements ClinicalTransport {
       throw new Error('Active transport does not implement listGuidelineCatalog()');
     }
     return this.transport.listGuidelineCatalog();
+  }
+
+  /** Lists the tests whose results can be graded. */
+  public listInvestigations(): Promise<InvestigationSummary[]> {
+    if (!this.transport.listInvestigations) {
+      throw new Error('Active transport does not implement listInvestigations()');
+    }
+    return this.transport.listInvestigations();
+  }
+
+  /** Grades the values of one test for this patient. */
+  public evaluateInvestigation(
+    input: InvestigationEvaluationInput,
+  ): Promise<InvestigationEvaluationResult> {
+    if (!this.transport.evaluateInvestigation) {
+      throw new Error('Active transport does not implement evaluateInvestigation()');
+    }
+    return this.transport.evaluateInvestigation(input);
+  }
+
+  /** Returns the routine vaccine schedule. */
+  public getImmunisationSchedule(): Promise<ImmunisationSchedule> {
+    if (!this.transport.getImmunisationSchedule) {
+      throw new Error('Active transport does not implement getImmunisationSchedule()');
+    }
+    return this.transport.getImmunisationSchedule();
   }
 
   /** Submits PHI-free clinical feedback to `POST /v1/feedback`. */

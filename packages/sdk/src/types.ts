@@ -6,6 +6,8 @@ import type {
   ClinicalAlertSeverity,
   EmbedModuleKind,
   EvidenceAnswerStatus,
+  PregnancyContext,
+  ResultInterpretation,
   TelemetryMode,
   TerminologySystem,
 } from './enums.js';
@@ -261,6 +263,147 @@ export interface PatientClinicalContext {
   growthSeries?: GrowthMeasurementPoint[];
   /** Recorded drug allergy keys (`UPPER_SNAKE_CASE` catalog/medication keys). */
   allergyKeys?: string[];
+  /** Pregnancy state, for reference ranges and early-warning scales. */
+  pregnancyContext?: PregnancyContext;
+  /** Readings for one labour, shown on the Labour Care Guide. */
+  labourObservations?: LabourObservation[];
+  /** ISO-8601 time of birth. Stops the clock on the Labour Care Guide. */
+  birthAt?: string;
+  /** Vaccine doses already given, marked off the schedule. */
+  immunisations?: ImmunisationDose[];
+  /** Latest vital signs, used to fill in the early-warning score. */
+  vitalSigns?: VitalSignsReading;
+}
+
+/**
+ * One set of Labour Care Guide readings. Leave out anything that was not
+ * recorded. Free-text fields must not name or identify anyone.
+ */
+export interface LabourObservation {
+  /** Stable identifier of the reading in the host system. */
+  id: string;
+  /** ISO-8601 time the readings were taken. */
+  observedAt: string;
+  supportiveCompanionPresent?: boolean | null;
+  painReliefGiven?: string | null;
+  oralFluidsTaken?: boolean | null;
+  posture?: string | null;
+  fetalHeartRateBpm?: number | null;
+  fetalHeartBaselineStatus?: string | null;
+  amnioticFluid?: string | null;
+  fetalPosition?: string | null;
+  caputGrade?: string | null;
+  mouldingGrade?: string | null;
+  maternalPulseBpm?: number | null;
+  maternalBpSystolic?: number | null;
+  maternalBpDiastolic?: number | null;
+  maternalTempC?: number | null;
+  urineProtein?: string | null;
+  urineAcetone?: string | null;
+  contractionsPer10Min?: number | null;
+  contractionDurationSec?: number | null;
+  cervicalDilationCm?: number | null;
+  descentStation?: string | null;
+  oxytocinMiuPerMin?: number | null;
+  medicine?: string | null;
+  ivFluids?: string | null;
+  assessment?: string | null;
+  plan?: string | null;
+}
+
+/** One vaccine dose already given. */
+export interface ImmunisationDose {
+  /** Vaccine name, matched against the schedule when no code is held. */
+  vaccineName: string;
+  /** Schedule code of the vaccine, or `null` when not held. */
+  vaccineCode: string | null;
+  /** Dose number within the series, or `null` when not held. */
+  doseNumber: number | null;
+  /** ISO-8601 date the dose was given. */
+  dateGiven: string;
+}
+
+/** Vital signs taken together. Leave out anything that was not measured. */
+export interface VitalSignsReading {
+  respiratoryRate?: number;
+  /** Oxygen saturation in percent. */
+  spo2?: number;
+  supplementalOxygen?: boolean;
+  temperatureC?: number;
+  systolicBp?: number;
+  diastolicBp?: number;
+  pulseRate?: number;
+  consciousness?: 'ALERT' | 'CVPU';
+  /** Score from 0 to 10. */
+  painScore?: number;
+  /** Urine protein as a number of `+`. */
+  proteinuriaPlus?: number;
+  /** Confirmed hypercapnic respiratory failure. */
+  hypercapnicRespiratoryFailure?: boolean;
+}
+
+// -- Laboratory Result Checking -----------------------------------------------
+
+/** A test whose values can be graded against reference ranges. */
+export interface InvestigationSummary {
+  /** Stable test key (for example `FULL_BLOOD_COUNT`). */
+  key: string;
+  /** Test name. */
+  name: string;
+  /** Values that have reference ranges. */
+  fields: Array<{ key: string; name: string; unit?: string }>;
+}
+
+/** Values to grade for one test. */
+export interface InvestigationEvaluationInput {
+  /** Test key from {@link InvestigationSummary}. */
+  investigationKey: string;
+  /** Numbers keyed by field, in the units the test lists. */
+  values: Record<string, number>;
+  /** Patient facts that choose the range. A fact left out is never assumed. */
+  patient: {
+    ageDays?: number;
+    sex?: BiologicalSex;
+    pregnancyContext?: PregnancyContext;
+  };
+}
+
+/** One graded value. */
+export interface InvestigationValueGrade {
+  key: string;
+  name: string;
+  value: number;
+  unit?: string;
+  interpretation: ResultInterpretation;
+  isCritical: boolean;
+  /** Reference range used. Both left out when no range fits the patient. */
+  low?: number;
+  high?: number;
+}
+
+/** Grades for one test with safety alerts and citations. */
+export interface InvestigationEvaluationResult {
+  investigationKey: string;
+  name: string;
+  values: InvestigationValueGrade[];
+  isCritical: boolean;
+  alerts: ClinicalSafetyAlert[];
+  citations: ClinicalBasisCitation[];
+}
+
+// -- Vaccine Schedule ---------------------------------------------------------
+
+/** The routine vaccine schedule. */
+export interface ImmunisationSchedule {
+  entries: Array<{
+    vaccineName: string;
+    vaccineCode: string;
+    recommendedAgeDays: number;
+    doseNumber: number;
+    /** Days after the recommended age from which the dose is overdue. */
+    overdueAfterDays: number;
+  }>;
+  citations: ClinicalBasisCitation[];
 }
 
 // -- Thin-Slice Clerking & Differentials --------------------------------------
@@ -852,6 +995,12 @@ export interface ClinicalTransport {
   listDosingMedications?(): Promise<DosingMedicationSummary[]>;
   /** Lists curated clinical playbooks and guideline hints. */
   listGuidelineCatalog?(): Promise<GuidelineCatalogEntry[]>;
+  /** Lists the tests whose results can be graded. */
+  listInvestigations?(): Promise<InvestigationSummary[]>;
+  /** Grades the values of one test for this patient. */
+  evaluateInvestigation?(input: InvestigationEvaluationInput): Promise<InvestigationEvaluationResult>;
+  /** Returns the routine vaccine schedule. */
+  getImmunisationSchedule?(): Promise<ImmunisationSchedule>;
   /** Submits PHI-free clinical feedback from an embedded workbench or SDK client. */
   submitFeedback?(input: SubmitEmbedFeedbackInput): Promise<SubmitEmbedFeedbackResult>;
 }

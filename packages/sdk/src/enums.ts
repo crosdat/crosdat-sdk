@@ -21,8 +21,43 @@ export const EmbedModuleKind = {
   NEONATAL_TPN: 'neonatal-tpn',
   CLINICAL_GUIDE: 'clinical-guide',
   EVIDENCE_ASK: 'evidence-ask',
+  LABOUR_CARE_GUIDE: 'labour-care-guide',
+  IMAGING_REPORT: 'imaging-report',
+  LAB_RESULT_CHECK: 'lab-result-check',
+  VACCINE_SCHEDULE: 'vaccine-schedule',
+  EARLY_WARNING: 'early-warning',
 } as const;
 export type EmbedModuleKind = (typeof EmbedModuleKind)[keyof typeof EmbedModuleKind];
+
+/**
+ * Pregnancy state used to choose reference ranges and early-warning scales.
+ */
+export const PregnancyContext = {
+  NOT_PREGNANT: 'NOT_PREGNANT',
+  PREGNANT: 'PREGNANT',
+  TRIMESTER_1: 'TRIMESTER_1',
+  TRIMESTER_2: 'TRIMESTER_2',
+  TRIMESTER_3: 'TRIMESTER_3',
+  INTRAPARTUM: 'INTRAPARTUM',
+  POSTPARTUM: 'POSTPARTUM',
+  LACTATING: 'LACTATING',
+} as const;
+export type PregnancyContext = (typeof PregnancyContext)[keyof typeof PregnancyContext];
+
+/**
+ * How a laboratory value compares with the reference range for the patient.
+ * `INDETERMINATE` means no range fits the facts given.
+ */
+export const ResultInterpretation = {
+  NORMAL: 'NORMAL',
+  LOW: 'LOW',
+  HIGH: 'HIGH',
+  CRITICAL_LOW: 'CRITICAL_LOW',
+  CRITICAL_HIGH: 'CRITICAL_HIGH',
+  ABNORMAL_OTHER: 'ABNORMAL_OTHER',
+  INDETERMINATE: 'INDETERMINATE',
+} as const;
+export type ResultInterpretation = (typeof ResultInterpretation)[keyof typeof ResultInterpretation];
 
 /**
  * AI assistance integration mode configured by a host application for crosdat embeds.

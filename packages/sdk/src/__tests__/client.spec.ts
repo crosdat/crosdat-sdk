@@ -353,4 +353,26 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
     await client.listCalculators();
     expect(urls[0]).toBe('https://api.crosdat.com/api/v1/calculators');
   });
+
+  it('lists gradable tests, grades values, and reads the vaccine schedule', async () => {
+    const calls: Array<{ url: string; method?: string }> = [];
+    const fetchFn: typeof fetch = vi.fn(async (input, init) => {
+      calls.push({ url: typeof input === 'string' ? input : input.toString(), method: init?.method });
+      return new Response(JSON.stringify({ data: {} }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+    const client = createCrosdatClient({ apiKey: 'ck_test_lab', enableDpop: false, fetchFn });
+
+    await client.listInvestigations();
+    await client.evaluateInvestigation({ investigationKey: 'FULL_BLOOD_COUNT', values: { HB: 12 }, patient: {} });
+    await client.getImmunisationSchedule();
+
+    expect(calls).toEqual([
+      { url: 'https://api.crosdat.com/api/v1/investigations', method: 'GET' },
+      { url: 'https://api.crosdat.com/api/v1/investigations/FULL_BLOOD_COUNT/evaluate', method: 'POST' },
+      { url: 'https://api.crosdat.com/api/v1/immunisations/schedule', method: 'GET' },
+    ]);
+  });
 });

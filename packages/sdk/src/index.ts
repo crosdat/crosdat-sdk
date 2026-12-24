@@ -27,6 +27,8 @@ export {
   ClinicalAlertSeverity,
   EmbedModuleKind,
   EvidenceAnswerStatus,
+  PregnancyContext,
+  ResultInterpretation,
   TelemetryMode,
   TerminologySystem,
 } from './enums.js';
@@ -65,6 +67,13 @@ export type {
   GuidelineCatalogEntry,
   GuidelineSearchInput,
   GuidelineSearchResult,
+  ImmunisationDose,
+  ImmunisationSchedule,
+  InvestigationEvaluationInput,
+  InvestigationEvaluationResult,
+  InvestigationSummary,
+  InvestigationValueGrade,
+  LabourObservation,
   NeonatalTpnEvaluationInput,
   NeonatalTpnEvaluationResult,
   PatientClinicalContext,
@@ -72,4 +81,5 @@ export type {
   SanitizedAnalyticsEvent,
   SubmitEmbedFeedbackInput,
   SubmitEmbedFeedbackResult,
+  VitalSignsReading,
 } from './types.js';
