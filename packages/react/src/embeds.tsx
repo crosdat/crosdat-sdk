@@ -304,3 +304,84 @@ export function ClinicalEvidenceAskEmbed({
     />
   );
 }
+
+/**
+ * Embedded WHO Labour Care Guide chart and observation form. Pass the readings
+ * in `patientContext.labourObservations`; each saved reading is returned through `onOutput`.
+ *
+ * @param props - Patient context, appearance customisation, and callbacks.
+ * @returns Runtime labour care guide embed frame.
+ */
+export function LabourCareGuideEmbed(props: BaseClinicalEmbedProps) {
+  return <ClinicalModuleEmbedFrame {...props} module={EmbedModuleKind.LABOUR_CARE_GUIDE} />;
+}
+
+/**
+ * Props for {@link ImagingReportEmbed}, allowing a fixed report `templateId`.
+ */
+export interface ImagingReportEmbedProps extends BaseClinicalEmbedProps {
+  /** `CHEST_XRAY`, `ABDOMINAL_ULTRASOUND`, or `OBSTETRIC_ULTRASOUND`. Leave out to choose inside the frame. */
+  templateId?: string;
+}
+
+/**
+ * Embedded structured chest X-ray and ultrasound report forms. The finished
+ * report is returned through `onOutput` and nothing is stored.
+ *
+ * @param props - Report template, appearance customisation, and callbacks.
+ * @returns Runtime imaging report embed frame.
+ */
+export function ImagingReportEmbed({ templateId, ...rest }: ImagingReportEmbedProps) {
+  return (
+    <ClinicalModuleEmbedFrame
+      {...rest}
+      module={EmbedModuleKind.IMAGING_REPORT}
+      targetSlug={templateId}
+    />
+  );
+}
+
+/**
+ * Props for {@link LabResultCheckEmbed}, allowing an initial `investigationKey`.
+ */
+export interface LabResultCheckEmbedProps extends BaseClinicalEmbedProps {
+  /** Test to open with. */
+  investigationKey?: string;
+}
+
+/**
+ * Embedded laboratory result checking by age, sex, and pregnancy.
+ *
+ * @param props - Test selection, patient context, appearance, and callbacks.
+ * @returns Runtime lab result check embed frame.
+ */
+export function LabResultCheckEmbed({ investigationKey, ...rest }: LabResultCheckEmbedProps) {
+  return (
+    <ClinicalModuleEmbedFrame
+      {...rest}
+      module={EmbedModuleKind.LAB_RESULT_CHECK}
+      targetSlug={investigationKey}
+    />
+  );
+}
+
+/**
+ * Embedded routine vaccine schedule showing overdue, due, upcoming, and given
+ * doses from `patientContext.ageDays` and `patientContext.immunisations`.
+ *
+ * @param props - Patient context, appearance customisation, and callbacks.
+ * @returns Runtime vaccine schedule embed frame.
+ */
+export function VaccineScheduleEmbed(props: BaseClinicalEmbedProps) {
+  return <ClinicalModuleEmbedFrame {...props} module={EmbedModuleKind.VACCINE_SCHEDULE} />;
+}
+
+/**
+ * Embedded NEWS2 and obstetric early-warning (MEOWS) score calculator.
+ *
+ * @param props - Patient context with optional `vitalSigns`, appearance, and callbacks.
+ * @returns Runtime early-warning embed frame.
+ */
+export function EarlyWarningEmbed(props: BaseClinicalEmbedProps) {
+  return <ClinicalModuleEmbedFrame {...props} module={EmbedModuleKind.EARLY_WARNING} />;
+}

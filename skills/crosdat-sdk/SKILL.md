@@ -65,7 +65,7 @@ export function PaediatricPanel({ sessionToken }: { sessionToken: string }) {
 }
 ```
 
-Available embed components: `<ClerkingEmbed />`, `<GrowthChartEmbed />`, `<ClinicalCalculatorsEmbed />`, `<DosePrescriberEmbed />`, `<NeonatalTpnEmbed />`, `<ClinicalGuideEmbed />`, `<ClinicalEvidenceAskEmbed />`.
+Available embed components: `<ClerkingEmbed />`, `<GrowthChartEmbed />`, `<ClinicalCalculatorsEmbed />`, `<DosePrescriberEmbed />`, `<NeonatalTpnEmbed />`, `<ClinicalGuideEmbed />`, `<ClinicalEvidenceAskEmbed />`, `<LabourCareGuideEmbed />`, `<ImagingReportEmbed />`, `<LabResultCheckEmbed />`, `<VaccineScheduleEmbed />`, `<EarlyWarningEmbed />`.
 
 Available headless hooks (`@crosdat/react/headless`): `useClerkingSession`, `useDosePrescriber`, `useGrowthChart`, `useClinicalCalculator`, `useNeonatalTpn`, `useClinicalEvidenceAsk`.
 

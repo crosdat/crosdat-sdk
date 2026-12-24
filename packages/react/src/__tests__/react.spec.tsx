@@ -17,6 +17,11 @@ import {
   ClinicalGuideEmbed,
   CrosdatClinicalProvider,
   DosePrescriberEmbed,
+  EarlyWarningEmbed,
+  ImagingReportEmbed,
+  LabResultCheckEmbed,
+  LabourCareGuideEmbed,
+  VaccineScheduleEmbed,
   GrowthChartEmbed,
   NeonatalTpnEmbed,
 } from '../index.js';
@@ -109,7 +114,7 @@ function createMockTransport(): ClinicalTransport {
 }
 
 describe('@crosdat/react components and headless clinical hooks', () => {
-  it('mounts all seven <*Embed /> components inside CrosdatClinicalProvider', () => {
+  it('mounts all twelve <*Embed /> components inside CrosdatClinicalProvider', () => {
     const transport = createMockTransport();
     const client = createCrosdatClient({ transport });
 
@@ -130,11 +135,16 @@ describe('@crosdat/react components and headless clinical hooks', () => {
           contextSlug="severe-malaria"
           ai={{ mode: 'crosdat-cloud', voiceEnabled: true }}
         />
+        <LabourCareGuideEmbed />
+        <ImagingReportEmbed templateId="CHEST_XRAY" />
+        <LabResultCheckEmbed />
+        <VaccineScheduleEmbed />
+        <EarlyWarningEmbed />
       </CrosdatClinicalProvider>,
     );
 
     const iframes = container.querySelectorAll('iframe');
-    expect(iframes).toHaveLength(7);
+    expect(iframes).toHaveLength(12);
     expect(iframes[0]?.src).toContain('/clerking#crosdat=');
     expect(iframes[1]?.src).toContain('/growth-chart#crosdat=');
     expect(iframes[2]?.src).toContain('/clinical-calculators#crosdat=');
@@ -142,6 +152,11 @@ describe('@crosdat/react components and headless clinical hooks', () => {
     expect(iframes[4]?.src).toContain('/neonatal-tpn#crosdat=');
     expect(iframes[5]?.src).toContain('/clinical-guide#crosdat=');
     expect(iframes[6]?.src).toContain('/evidence-ask#crosdat=');
+    expect(iframes[7]?.src).toContain('/labour-care-guide#crosdat=');
+    expect(iframes[8]?.src).toContain('/imaging-report#crosdat=');
+    expect(iframes[9]?.src).toContain('/lab-result-check#crosdat=');
+    expect(iframes[10]?.src).toContain('/vaccine-schedule#crosdat=');
+    expect(iframes[11]?.src).toContain('/early-warning#crosdat=');
 
     const evidenceHash = iframes[6]!.src.slice(iframes[6]!.src.indexOf('#crosdat='));
     window.history.replaceState(null, '', `/embed/evidence-ask${evidenceHash}`);

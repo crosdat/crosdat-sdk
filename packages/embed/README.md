@@ -29,6 +29,18 @@ const embed = mountClinicalEmbed(document.getElementById('chart')!, {
 embed.updatePatientContext({ ageDays: 395, sex: 'FEMALE', weightKg: 9.3, heightCm: 74.5 });
 ```
 
+## Data for the diagnostic modules
+
+These modules read their data from `patientContext` and return results through `onClinicalOutput`. Nothing is stored, and no name or record number is ever needed.
+
+| Module | Reads from `patientContext` | Returns |
+| --- | --- | --- |
+| `labour-care-guide` | `labourObservations`, `birthAt` | Each saved reading (`action: 'saved'`) |
+| `imaging-report` | — (`targetSlug` picks the report) | The finished report (`action: 'saved'`) |
+| `lab-result-check` | `ageDays`, `sex`, `pregnancyContext` (`targetSlug` picks the test) | Grades for each value |
+| `vaccine-schedule` | `ageDays`, `immunisations` | Each scheduled dose with its status |
+| `early-warning` | `ageDays`, `sex`, `pregnancyContext`, `vitalSigns` | The scale and score |
+
 ## Custom Element (`<crosdat-clinical-embed>`)
 
 ```ts
