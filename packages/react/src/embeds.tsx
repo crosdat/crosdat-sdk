@@ -385,3 +385,53 @@ export function VaccineScheduleEmbed(props: BaseClinicalEmbedProps) {
 export function EarlyWarningEmbed(props: BaseClinicalEmbedProps) {
   return <ClinicalModuleEmbedFrame {...props} module={EmbedModuleKind.EARLY_WARNING} />;
 }
+
+/**
+ * Props for {@link BloodCompatibilityEmbed}, allowing an optional preselected component slug.
+ */
+export interface BloodCompatibilityEmbedProps extends BaseClinicalEmbedProps {
+  /** Initial blood component code (`RED_CELLS`, `WHOLE_BLOOD`, `PLASMA`, `PLATELETS`, or `CRYOPRECIPITATE`). */
+  component?: string;
+}
+
+/**
+ * Embedded ABO and RhD blood component compatibility checker with neonatal dual-group
+ * rules and emergency-release guidance.
+ *
+ * @param props - Component selection, appearance customisation, and callbacks.
+ * @returns Runtime blood compatibility embed frame.
+ */
+export function BloodCompatibilityEmbed({ component, ...rest }: BloodCompatibilityEmbedProps) {
+  return (
+    <ClinicalModuleEmbedFrame
+      {...rest}
+      module={EmbedModuleKind.BLOOD_COMPATIBILITY}
+      targetSlug={component}
+    />
+  );
+}
+
+/**
+ * Props for {@link ScanViewerEmbed}, allowing an optional DICOM modality hint.
+ */
+export interface ScanViewerEmbedProps extends BaseClinicalEmbedProps {
+  /** DICOM modality code (for example `CT`, `CR`, `DX`, or `US`). */
+  modality?: string;
+}
+
+/**
+ * Embedded client-side DICOM scan viewer for local or host-loaded studies without server upload.
+ *
+ * @param props - Modality hint, appearance customisation, and callbacks.
+ * @returns Runtime scan viewer embed frame.
+ */
+export function ScanViewerEmbed({ modality, ...rest }: ScanViewerEmbedProps) {
+  return (
+    <ClinicalModuleEmbedFrame
+      {...rest}
+      module={EmbedModuleKind.SCAN_VIEWER}
+      targetSlug={modality}
+    />
+  );
+}
+

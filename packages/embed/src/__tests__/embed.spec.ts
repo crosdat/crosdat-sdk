@@ -375,4 +375,28 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     mounted.unmount();
     container.remove();
   });
+
+  it('mounts blood-compatibility and scan-viewer modules with bootstrap fragments', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+
+    const blood = mountClinicalEmbed(container, {
+      embedBaseUrl: 'https://embed.crosdat.com',
+      module: EmbedModuleKind.BLOOD_COMPATIBILITY,
+      sessionToken: 'tok_blood',
+      targetSlug: 'RED_CELLS',
+    });
+    expect(blood.iframe.src).toContain('https://embed.crosdat.com/blood-compatibility#crosdat=');
+    blood.unmount();
+
+    const scan = mountClinicalEmbed(container, {
+      embedBaseUrl: 'https://embed.crosdat.com',
+      module: EmbedModuleKind.SCAN_VIEWER,
+      sessionToken: 'tok_scan',
+      targetSlug: 'CT',
+    });
+    expect(scan.iframe.src).toContain('https://embed.crosdat.com/scan-viewer#crosdat=');
+    scan.unmount();
+    container.remove();
+  });
 });

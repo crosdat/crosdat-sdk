@@ -1,4 +1,5 @@
 export {
+  BloodCompatibilityEmbed,
   ClerkingEmbed,
   ClinicalCalculatorsEmbed,
   ClinicalEvidenceAskEmbed,
@@ -10,8 +11,10 @@ export {
   LabResultCheckEmbed,
   LabourCareGuideEmbed,
   NeonatalTpnEmbed,
+  ScanViewerEmbed,
   VaccineScheduleEmbed,
   type BaseClinicalEmbedProps,
+  type BloodCompatibilityEmbedProps,
   type ClinicalCalculatorsEmbedProps,
   type ClinicalEvidenceAskEmbedProps,
   type ClinicalGuideEmbedProps,
@@ -19,6 +22,7 @@ export {
   type GrowthChartEmbedProps,
   type ImagingReportEmbedProps,
   type LabResultCheckEmbedProps,
+  type ScanViewerEmbedProps,
 } from './embeds.js';
 export {
   CrosdatClinicalProvider,

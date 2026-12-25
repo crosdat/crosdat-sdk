@@ -11,6 +11,7 @@ import {
   useNeonatalTpn,
 } from '../headless/index.js';
 import {
+  BloodCompatibilityEmbed,
   ClerkingEmbed,
   ClinicalCalculatorsEmbed,
   ClinicalEvidenceAskEmbed,
@@ -21,6 +22,7 @@ import {
   ImagingReportEmbed,
   LabResultCheckEmbed,
   LabourCareGuideEmbed,
+  ScanViewerEmbed,
   VaccineScheduleEmbed,
   GrowthChartEmbed,
   NeonatalTpnEmbed,
@@ -389,5 +391,26 @@ describe('@crosdat/react components and headless clinical hooks', () => {
         formulary: { amoxicillin: { inStock: true } },
       },
     });
+  });
+
+  it('renders BloodCompatibilityEmbed and ScanViewerEmbed with module paths and slugs', () => {
+    const transport = createMockTransport();
+    const client = createCrosdatClient({ transport });
+
+    const { container } = render(
+      <CrosdatClinicalProvider
+        client={client}
+        embedBaseUrl="https://embed.crosdat.com"
+        sessionToken="tok_remaining_embeds"
+      >
+        <BloodCompatibilityEmbed component="RED_CELLS" />
+        <ScanViewerEmbed modality="CT" />
+      </CrosdatClinicalProvider>,
+    );
+
+    const iframes = container.querySelectorAll('iframe');
+    expect(iframes).toHaveLength(2);
+    expect(iframes[0]!.src).toContain('https://embed.crosdat.com/blood-compatibility#crosdat=');
+    expect(iframes[1]!.src).toContain('https://embed.crosdat.com/scan-viewer#crosdat=');
   });
 });

@@ -1003,4 +1003,97 @@ export interface ClinicalTransport {
   getImmunisationSchedule?(): Promise<ImmunisationSchedule>;
   /** Submits PHI-free clinical feedback from an embedded workbench or SDK client. */
   submitFeedback?(input: SubmitEmbedFeedbackInput): Promise<SubmitEmbedFeedbackResult>;
+  /** Evaluates ABO/RhD compatibility for a blood component and donor/recipient pair. */
+  evaluateBloodCompatibility?(
+    input: BloodCompatibilityEvaluationInput,
+  ): Promise<BloodCompatibilityEvaluationResult>;
 }
+
+// -- Blood Compatibility & Scan Viewer ----------------------------------------
+
+/**
+ * Supported blood component types for ABO/RhD compatibility evaluation.
+ */
+export type BloodComponentCode =
+  | 'RED_CELLS'
+  | 'WHOLE_BLOOD'
+  | 'PLASMA'
+  | 'PLATELETS'
+  | 'CRYOPRECIPITATE';
+
+/**
+ * Canonical ABO and RhD blood group code.
+ */
+export type BloodGroupCode =
+  | 'O_POSITIVE'
+  | 'O_NEGATIVE'
+  | 'A_POSITIVE'
+  | 'A_NEGATIVE'
+  | 'B_POSITIVE'
+  | 'B_NEGATIVE'
+  | 'AB_POSITIVE'
+  | 'AB_NEGATIVE';
+
+/**
+ * Compatibility verdict returned for a donor unit against a recipient.
+ */
+export type BloodCompatibilityVerdict = 'COMPATIBLE' | 'CAUTION' | 'INCOMPATIBLE';
+
+/**
+ * Input payload for `POST /v1/blood/compatibility`.
+ */
+export interface BloodCompatibilityEvaluationInput {
+  /** Blood component to evaluate. */
+  component: BloodComponentCode;
+  /** Donor unit ABO/RhD blood group. */
+  donorGroup: BloodGroupCode;
+  /** Recipient confirmed ABO/RhD group, or `null` when unknown/unconfirmed. */
+  recipientGroup: BloodGroupCode | null;
+  /** Optional maternal blood group required when evaluating infants under 4 months. */
+  motherGroup?: BloodGroupCode | null;
+}
+
+/**
+ * Structured compatibility result returned by `POST /v1/blood/compatibility`.
+ */
+export interface BloodCompatibilityEvaluationResult {
+  /** Blood component evaluated. */
+  component: BloodComponentCode;
+  /** Donor unit blood group. */
+  donorGroup: BloodGroupCode;
+  /** Overall compatibility verdict (stricter of infant and maternal verdicts when `motherGroup` is provided). */
+  verdict: BloodCompatibilityVerdict;
+  /** Whether the donor unit may be emergency-released prior to crossmatch. */
+  isEmergencyReleasable: boolean;
+  /** Whether laboratory crossmatch is required prior to routine issue. */
+  needsCrossmatch: boolean;
+  /** Clinical safety alerts associated with unknown group, RhD mismatch, or neonatal dual check. */
+  alerts: ClinicalSafetyAlert[];
+  /** Reference guideline citations backing the compatibility rule. */
+  citations: ClinicalBasisCitation[];
+}
+
+/**
+ * Optional configuration forwarded to the `blood-compatibility` runtime embed.
+ */
+export interface BloodCompatibilityEmbedOptions {
+  /** Initial blood component selector value. */
+  defaultComponent?: BloodComponentCode;
+  /** Initial donor unit blood group selector value. */
+  defaultDonorGroup?: BloodGroupCode;
+  /** Initial recipient blood group (`null` for unknown/unconfirmed). */
+  defaultRecipientGroup?: BloodGroupCode | null;
+  /** Enables neonatal (<4 months) dual infant-and-mother compatibility mode. */
+  neonatalDualCheck?: boolean;
+}
+
+/**
+ * Optional configuration forwarded to the `scan-viewer` runtime embed.
+ */
+export interface ScanViewerEmbedOptions {
+  /** DICOM modality code (for example `'CT'`, `'CR'`, `'DX'`, `'US'`). */
+  modality?: string;
+  /** Initial window/level preset identifier. */
+  initialPreset?: string;
+}
+

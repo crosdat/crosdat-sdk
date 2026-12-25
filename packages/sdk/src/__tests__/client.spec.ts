@@ -375,4 +375,52 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
       { url: 'https://api.crosdat.com/api/v1/immunisations/schedule', method: 'GET' },
     ]);
   });
+
+  it('evaluates ABO/RhD blood compatibility via POST /blood/compatibility', async () => {
+    const calls: Array<{ url: string; method?: string; body?: unknown }> = [];
+    const fetchFn: typeof fetch = vi.fn(async (input, init) => {
+      calls.push({
+        url: typeof input === 'string' ? input : input.toString(),
+        method: init?.method,
+        body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      });
+      return new Response(
+        JSON.stringify({
+          data: {
+            component: 'RED_CELLS',
+            donorGroup: 'O_NEGATIVE',
+            verdict: 'COMPATIBLE',
+            isEmergencyReleasable: true,
+            needsCrossmatch: true,
+            alerts: [],
+            citations: [],
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+    const client = createCrosdatClient({ apiKey: 'ck_test_blood', enableDpop: false, fetchFn });
+
+    const res = await client.evaluateBloodCompatibility({
+      component: 'RED_CELLS',
+      donorGroup: 'O_NEGATIVE',
+      recipientGroup: 'A_POSITIVE',
+      motherGroup: 'O_POSITIVE',
+    });
+
+    expect(res.verdict).toBe('COMPATIBLE');
+    expect(res.isEmergencyReleasable).toBe(true);
+    expect(calls).toEqual([
+      {
+        url: 'https://api.crosdat.com/api/v1/blood/compatibility',
+        method: 'POST',
+        body: {
+          component: 'RED_CELLS',
+          donorGroup: 'O_NEGATIVE',
+          recipientGroup: 'A_POSITIVE',
+          motherGroup: 'O_POSITIVE',
+        },
+      },
+    ]);
+  });
 });

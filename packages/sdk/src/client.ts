@@ -8,6 +8,8 @@ import { CrosdatApiError } from './errors.js';
 import type {
   AskClinicalEvidenceInput,
   AskClinicalEvidenceResult,
+  BloodCompatibilityEvaluationInput,
+  BloodCompatibilityEvaluationResult,
   CalculatorEvaluationInput,
   CalculatorEvaluationResult,
   CalculatorSummary,
@@ -347,6 +349,13 @@ export class HttpClinicalTransport implements ClinicalTransport {
   ): Promise<AskClinicalEvidenceResult> {
     return this.request<AskClinicalEvidenceResult>('POST', '/evidence/ask', input);
   }
+
+  /** @inheritdoc */
+  public evaluateBloodCompatibility(
+    input: BloodCompatibilityEvaluationInput,
+  ): Promise<BloodCompatibilityEvaluationResult> {
+    return this.request<BloodCompatibilityEvaluationResult>('POST', '/blood/compatibility', input);
+  }
 }
 
 /**
@@ -495,6 +504,21 @@ export class CrosdatClient implements ClinicalTransport {
       throw new Error('Active transport does not implement submitFeedback()');
     }
     return this.transport.submitFeedback(input);
+  }
+
+  /**
+   * Evaluates ABO and RhD blood component compatibility via `POST /v1/blood/compatibility`.
+   *
+   * @param input - Component type, donor blood group, recipient group (or `null`), and optional maternal group for infants under 4 months.
+   * @returns Compatibility verdict, emergency-release flag, crossmatch requirement, safety alerts, and citations.
+   */
+  public evaluateBloodCompatibility(
+    input: BloodCompatibilityEvaluationInput,
+  ): Promise<BloodCompatibilityEvaluationResult> {
+    if (!this.transport.evaluateBloodCompatibility) {
+      throw new Error('Active transport does not implement evaluateBloodCompatibility()');
+    }
+    return this.transport.evaluateBloodCompatibility(input);
   }
 }
 

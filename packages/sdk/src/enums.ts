@@ -26,6 +26,8 @@ export const EmbedModuleKind = {
   LAB_RESULT_CHECK: 'lab-result-check',
   VACCINE_SCHEDULE: 'vaccine-schedule',
   EARLY_WARNING: 'early-warning',
+  BLOOD_COMPATIBILITY: 'blood-compatibility',
+  SCAN_VIEWER: 'scan-viewer',
 } as const;
 export type EmbedModuleKind = (typeof EmbedModuleKind)[keyof typeof EmbedModuleKind];
 
