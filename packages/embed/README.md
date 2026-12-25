@@ -40,6 +40,8 @@ These modules read their data from `patientContext` and return results through `
 | `lab-result-check` | `ageDays`, `sex`, `pregnancyContext` (`targetSlug` picks the test) | Grades for each value |
 | `vaccine-schedule` | `ageDays`, `immunisations` | Each scheduled dose with its status |
 | `early-warning` | `ageDays`, `sex`, `pregnancyContext`, `vitalSigns` | The scale and score |
+| `blood-compatibility` | — (`targetSlug` picks the component) | Compatibility verdict, safety alerts, and emergency-release guidance |
+| `scan-viewer` | — (`targetSlug` hints the DICOM modality) | Viewer events (never carries pixel data or identifiers) |
 
 ## Custom Element (`<crosdat-clinical-embed>`)
 

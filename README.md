@@ -10,7 +10,7 @@ Documentation: [SDK Docs](https://crosdat.com/docs/sdk) · [Embeds Docs](https:/
 | --- | --- | --- | --- |
 | [`@crosdat/sdk`](./packages/sdk) | Typed HTTP + RFC 9449 DPoP client (`DEFAULT_API_BASE_URL`), pluggable `ClinicalTransport`, and request/response DTOs | [SDK Docs](https://crosdat.com/docs/sdk) | Zero |
 | [`@crosdat/embed`](./packages/embed) | Framework-free `<crosdat-clinical-embed>` Web Component, `mountClinicalEmbed` (`DEFAULT_EMBED_BASE_URL`), and verified `postMessage` bridge | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/sdk` |
-| [`@crosdat/react`](./packages/react) | `<CrosdatClinicalProvider>`, twelve `<*Embed />` components, and `@crosdat/react/headless` zero-DOM hooks | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/embed`, `@crosdat/sdk` (`react >= 18` peer) |
+| [`@crosdat/react`](./packages/react) | `<CrosdatClinicalProvider>`, fourteen `<*Embed />` components, and `@crosdat/react/headless` zero-DOM hooks | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/embed`, `@crosdat/sdk` (`react >= 18` peer) |
 | [`@crosdat/mcp`](./packages/mcp) | Model Context Protocol (MCP) server (`crosdat-mcp`, `2025-06-18` Streamable-HTTP + stdio) and extensible tool registry | [MCP Docs](https://crosdat.com/docs/mcp) | `@crosdat/sdk` |
 
 ## AI Discovery & Agent Tooling
@@ -112,6 +112,8 @@ export function PaediatricChart({ sessionToken }: { sessionToken: string }) {
 - `lab-result-check` (`<LabResultCheckEmbed />`) — Laboratory results graded by age, sex, and pregnancy.
 - `vaccine-schedule` (`<VaccineScheduleEmbed />`) — Routine vaccine schedule with overdue, due, upcoming, and given doses.
 - `early-warning` (`<EarlyWarningEmbed />`) — NEWS2 and obstetric early-warning (MEOWS) scores.
+- `blood-compatibility` (`<BloodCompatibilityEmbed />`) — ABO and RhD blood component compatibility checker with neonatal dual-group rules and emergency-release guidance.
+- `scan-viewer` (`<ScanViewerEmbed />`) — Client-side DICOM scan viewer for local or host-loaded studies without server upload.
 
 ## Workspace Commands
 

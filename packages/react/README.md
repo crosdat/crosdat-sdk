@@ -1,6 +1,6 @@
 # `@crosdat/react`
 
-`@crosdat/react` provides `<CrosdatClinicalProvider>`, twelve managed `<*Embed />` iframe components, and zero-DOM headless clinical hooks (`@crosdat/react/headless`) for React 18 and React 19 applications integrating **crosdat** clinical intelligence.
+`@crosdat/react` provides `<CrosdatClinicalProvider>`, fourteen managed `<*Embed />` iframe components, and zero-DOM headless clinical hooks (`@crosdat/react/headless`) for React 18 and React 19 applications integrating **crosdat** clinical intelligence.
 
 Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/embeds)
 
@@ -26,6 +26,8 @@ pnpm add @crosdat/react @crosdat/sdk
 - `<LabResultCheckEmbed investigationKey="..." />`
 - `<VaccineScheduleEmbed />`
 - `<EarlyWarningEmbed />`
+- `<BloodCompatibilityEmbed component="..." />`
+- `<ScanViewerEmbed modality="..." />`
 
 ## Zero-DOM Headless Hooks (`@crosdat/react/headless`)
 
