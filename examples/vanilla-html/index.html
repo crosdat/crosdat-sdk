@@ -56,6 +56,23 @@
       </header>
       <section class="card">
         <h2>Declarative Web Component (<code>&lt;crosdat-clinical-embed&gt;</code>)</h2>
+        <p>
+          <label for="module-select">Module:</label>
+          <select id="module-select">
+            <option value="growth-chart">growth-chart</option>
+            <option value="clerking">clerking</option>
+            <option value="clinical-calculators">clinical-calculators</option>
+            <option value="dose-prescriber">dose-prescriber</option>
+            <option value="neonatal-tpn">neonatal-tpn</option>
+            <option value="clinical-guide">clinical-guide</option>
+            <option value="evidence-ask">evidence-ask</option>
+            <option value="labour-care-guide">labour-care-guide</option>
+            <option value="imaging-report">imaging-report</option>
+            <option value="lab-result-check">lab-result-check</option>
+            <option value="vaccine-schedule">vaccine-schedule</option>
+            <option value="early-warning">early-warning</option>
+          </select>
+        </p>
         <div id="webcomponent-root"></div>
       </section>
       <section class="card">
@@ -73,8 +90,9 @@
 
       registerClinicalEmbedElement();
 
-      // 1. Fetch a short-lived DPoP-bound session token from your host backend
-      //    (never expose your `ck_live_*` API key in browser code).
+      // 1. Fetch a short-lived DPoP-bound session token from your host backend.
+      //    Manage scoped ck_test_* sandbox keys and up to 2 non-production origins at
+      //    https://portal.crosdat.com — never expose ck_live_* or ck_test_* keys in browser code.
       const sessionRes = await fetch('/api/crosdat/embed-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -91,6 +109,22 @@
       wc.setAttribute('color-primary', '#0f766e');
       wc.setAttribute('growth-options', JSON.stringify({ allowExports: true }));
       document.getElementById('webcomponent-root').appendChild(wc);
+
+      const moduleSelect = document.getElementById('module-select');
+      const defaultSlugs = {
+        'dose-prescriber': 'amoxicillin',
+        'imaging-report': 'CHEST_XRAY',
+        'lab-result-check': 'FULL_BLOOD_COUNT',
+      };
+      moduleSelect.addEventListener('change', () => {
+        const selected = moduleSelect.value;
+        wc.setAttribute('module', selected);
+        if (defaultSlugs[selected]) {
+          wc.setAttribute('target-slug', defaultSlugs[selected]);
+        } else {
+          wc.removeAttribute('target-slug');
+        }
+      });
 
       // 3. Imperative DOM mount for the Dose Prescriber workbench.
       const handle = mountClinicalEmbed(document.getElementById('prescriber-root'), {

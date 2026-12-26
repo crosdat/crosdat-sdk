@@ -2,7 +2,7 @@
 
 `@crosdat/embed` provides a framework-free HTML Custom Element (`<crosdat-clinical-embed>`), imperative DOM mounter (`mountClinicalEmbed`), and origin + nonce verified `postMessage` bridge (`@crosdat/embed/frame`) for **crosdat** runtime clinical modules served from `https://embed.crosdat.com`.
 
-Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/embeds)
+Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/embeds) · Register up to 2 non-production origins and mint `ck_test_*` sandbox keys at [https://portal.crosdat.com](https://portal.crosdat.com)
 
 ## Installation
 

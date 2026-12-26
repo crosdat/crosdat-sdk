@@ -227,6 +227,46 @@ body {
   color: var(--host-muted);
 }
 
+.host-badge.sandbox {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+[data-host-theme='crosdat-dark'] .host-badge.sandbox,
+[data-host-theme='neutral-dark'] .host-badge.sandbox {
+  background: #451a03;
+  border-color: #d97706;
+  color: #fde68a;
+}
+
+.host-sandbox-banner {
+  border-radius: 12px;
+  background: var(--host-surface);
+  border: 1px dashed #d97706;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--host-text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.host-sandbox-banner a {
+  color: var(--host-accent);
+  font-weight: 600;
+}
+
+.host-panel-full {
+  margin-bottom: 16px;
+}
+
+.host-panel-spaced {
+  margin-top: 16px;
+}
+
 .host-code {
   margin: 0;
   padding: 12px;

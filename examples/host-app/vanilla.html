@@ -16,13 +16,27 @@
           <p class="host-subtitle">Zero React or Tailwind — mounts <code>&lt;crosdat-clinical-embed&gt;</code>, <code>mountClinicalEmbed()</code>, and plain <code>fetch()</code> HTTP calls.</p>
         </div>
         <nav class="host-nav-pills">
+          <span class="host-badge sandbox" id="vanilla-sandbox-indicator" hidden>Sandbox Mode (ck_test_*)</span>
           <a class="host-link-btn active" href="/vanilla.html">Vanilla HTML (No React)</a>
           <a class="host-link-btn" href="/">React + Full SDK Suite</a>
         </nav>
       </header>
 
+      <aside class="host-sandbox-banner" id="vanilla-sandbox-banner" hidden>
+        <span>
+          <strong>Sandbox mode active.</strong> Manage self-serve <code>ck_test_*</code> API keys, scoped permissions, and up to 2 non-production origins in
+          <a href="https://portal.crosdat.com" target="_blank" rel="noreferrer">portal.crosdat.com</a>.
+          Keep API keys server-side only.
+        </span>
+        <span class="host-badge sandbox" id="vanilla-sandbox-endpoint">https://api.crosdat.com/api/v1</span>
+      </aside>
+
       <section class="host-toolbar">
         <span class="host-badge" id="vanilla-status">Minting live demo session...</span>
+        <label class="host-field">
+          <input type="checkbox" id="vanilla-sandbox-toggle" />
+          Sandbox mode
+        </label>
         <label class="host-field">
           Theme
           <select class="host-select" id="vanilla-theme">
@@ -46,6 +60,33 @@
           Hide feedback
         </label>
         <button type="button" class="host-btn primary" id="vanilla-mint-btn">Mint Fresh Session</button>
+      </section>
+
+      <section class="host-panel">
+        <div class="host-panel-head">
+          <h2>Full Embed Catalog Picker (all 12 modules)</h2>
+          <div class="host-nav-pills">
+            <label class="host-field">
+              Module
+              <select class="host-select" id="vanilla-catalog-module">
+                <option value="evidence-ask">evidence-ask</option>
+                <option value="labour-care-guide">labour-care-guide</option>
+                <option value="imaging-report">imaging-report</option>
+                <option value="lab-result-check">lab-result-check</option>
+                <option value="vaccine-schedule">vaccine-schedule</option>
+                <option value="early-warning">early-warning</option>
+                <option value="clerking">clerking</option>
+                <option value="growth-chart">growth-chart</option>
+                <option value="clinical-calculators">clinical-calculators</option>
+                <option value="dose-prescriber">dose-prescriber</option>
+                <option value="neonatal-tpn">neonatal-tpn</option>
+                <option value="clinical-guide">clinical-guide</option>
+              </select>
+            </label>
+            <span class="host-badge">mountClinicalEmbed()</span>
+          </div>
+        </div>
+        <div id="vanilla-catalog-root"></div>
       </section>
 
       <section class="host-panel">
@@ -100,10 +141,13 @@
           <div class="host-nav-pills">
             <button type="button" class="host-btn" data-http-probe="guidelines">Guidelines Search</button>
             <button type="button" class="host-btn" data-http-probe="calculators">List Calculators</button>
+            <button type="button" class="host-btn" data-http-probe="investigations">List Investigations</button>
+            <button type="button" class="host-btn" data-http-probe="immunisations">Vaccine Schedule</button>
             <button type="button" class="host-btn" data-http-probe="clerking">Evaluate Clerking</button>
             <button type="button" class="host-btn" data-http-probe="growth">Evaluate Growth</button>
             <button type="button" class="host-btn" data-http-probe="dosing">Evaluate Dose</button>
             <button type="button" class="host-btn" data-http-probe="tpn">Evaluate TPN</button>
+            <button type="button" class="host-btn" data-http-probe="evidence">Ask Evidence</button>
             <button type="button" class="host-btn" data-http-probe="cds">CDS Services</button>
             <button type="button" class="host-btn" data-http-probe="smart">SMART Config</button>
           </div>

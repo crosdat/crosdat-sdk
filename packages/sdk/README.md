@@ -2,7 +2,7 @@
 
 `@crosdat/sdk` is the zero-dependency TypeScript client, RFC 9449 DPoP proof signer/verifier, and typed domain contract library for the **crosdat** clinical intelligence API (`https://api.crosdat.com/api/v1`).
 
-Full documentation: [https://crosdat.com/docs/sdk](https://crosdat.com/docs/sdk)
+Full documentation: [https://crosdat.com/docs/sdk](https://crosdat.com/docs/sdk) · Self-serve sandbox keys (`ck_test_*`, scoped keys, up to 2 non-production origins): [https://portal.crosdat.com](https://portal.crosdat.com)
 
 ## Installation
 

@@ -2,7 +2,7 @@
 
 **crosdatSDK** is the official public TypeScript, Web Component, React, and Model Context Protocol (MCP) SDK suite for integrating **crosdat Clinical Intelligence**—deterministic paediatric and neonatal clinical decision support, weight-based dosing, continuous IV infusion recipes, neonatal Total Parenteral Nutrition (TPN), WHO/CDC/Fenton/INTERGROWTH-21st growth curves, bedside clinical calculators, citation-locked evidence Q&A, and coded medical terminology crosswalks.
 
-Documentation: [SDK Docs](https://crosdat.com/docs/sdk) · [Embeds Docs](https://crosdat.com/docs/embeds) · [MCP Docs](https://crosdat.com/docs/mcp)
+Documentation: [SDK Docs](https://crosdat.com/docs/sdk) · [Embeds Docs](https://crosdat.com/docs/embeds) · [MCP Docs](https://crosdat.com/docs/mcp) · [Developer Portal](https://portal.crosdat.com)
 
 ## Packages
 

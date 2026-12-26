@@ -2,7 +2,7 @@
 
 `@crosdat/react` provides `<CrosdatClinicalProvider>`, fourteen managed `<*Embed />` iframe components, and zero-DOM headless clinical hooks (`@crosdat/react/headless`) for React 18 and React 19 applications integrating **crosdat** clinical intelligence.
 
-Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/embeds)
+Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/embeds) · Self-serve sandbox keys (`ck_test_*`) and origin allowlists: [https://portal.crosdat.com](https://portal.crosdat.com)
 
 ## Installation
 
