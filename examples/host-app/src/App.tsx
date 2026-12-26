@@ -415,7 +415,7 @@ export function App() {
         <div className="host-title-group">
           <h1>crosdat SDK External Host Demo</h1>
           <p className="host-subtitle">
-            Standalone host app showing all 12 React embeds, framework-free Web Components, and headless HTTP reference content calls.
+            Standalone host app showing React embeds, framework-free Web Components, and headless HTTP reference content calls.
           </p>
         </div>
         <nav className="host-nav-pills">
@@ -432,7 +432,7 @@ export function App() {
             className={`host-btn ${viewMode === 'all-embeds' ? 'primary' : ''}`}
             onClick={() => setViewMode('all-embeds')}
           >
-            All 12 Embeds (React + WC)
+            All Embeds (React + WC)
           </button>
           <button
             type="button"
@@ -479,7 +479,7 @@ export function App() {
             value={moduleFilter}
             onChange={(e) => setModuleFilter(e.target.value as ModuleFilter)}
           >
-            <option value="all">All 12 modules</option>
+            <option value="all">All modules</option>
             {ALL_EMBED_MODULES.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}

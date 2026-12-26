@@ -404,7 +404,7 @@ async function mintAndMount() {
     activeSessionToken = data.sessionToken;
     activeApiKeyPrefix = data.apiKeyPrefix ?? 'ck_test_*';
     syncSandboxUi();
-    statusEl.textContent = `Active demo session minted (${activeApiKeyPrefix}) · 12 embed modules available`;
+    statusEl.textContent = `Active demo session minted (${activeApiKeyPrefix}) · embed modules available`;
     mountAllEmbeds(activeSessionToken);
   } finally {
     mintBtnEl.disabled = false;

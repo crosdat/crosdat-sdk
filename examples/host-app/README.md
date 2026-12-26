@@ -2,10 +2,10 @@
 
 Runnable host application demonstrating how an external hospital portal or EHR embeds **crosdat** clinical tools without touching crosdat internals:
 
-- **React + Full SDK Suite (`/`)** — mounts all 12 embed modules with a module filter and a `<crosdat-clinical-embed>` Web Component picker, plus an interactive headless HTTP gateway explorer and a Sandbox mode toggle/indicator.
-- **Vanilla HTML & Plain CSS (`/vanilla.html`)** — zero React or Tailwind; mounts featured embeds via `<crosdat-clinical-embed>` and `mountClinicalEmbed()`, provides a full 12-module catalog picker, and runs plain `fetch()` calls against `/api/v1/*`. Supports `?embedBaseUrl=...&apiBaseUrl=...&sandbox=true` query overrides alongside `api-base-url` attributes when targeting custom hosts.
+- **React + Full SDK Suite (`/`)** — mounts the full clinical embed suite with a module filter and a `<crosdat-clinical-embed>` Web Component picker, plus an interactive headless HTTP gateway explorer and a Sandbox mode toggle/indicator.
+- **Vanilla HTML & Plain CSS (`/vanilla.html`)** — zero React or Tailwind; mounts featured embeds via `<crosdat-clinical-embed>` and `mountClinicalEmbed()`, provides a full embed catalog picker, and runs plain `fetch()` calls against `/api/v1/*`. Supports `?embedBaseUrl=...&apiBaseUrl=...&sandbox=true` query overrides alongside `api-base-url` attributes when targeting custom hosts.
 
-## Supported embed modules (12)
+## Supported embed modules
 
 | Module ID | React component | Purpose |
 | --- | --- | --- |
