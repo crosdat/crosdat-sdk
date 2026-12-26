@@ -193,6 +193,16 @@ function sampleContextForModule(module: EmbedModuleKind): {
         ai: { mode: ClinicalAiMode.CROSDAT_CLOUD },
         patientContext: { ageDays: 910, sex: BiologicalSex.FEMALE, weightKg: 13.4 },
       };
+    case EmbedModuleKind.BLOOD_COMPATIBILITY:
+      return {
+        targetSlug: 'RED_CELLS',
+        patientContext: { ageDays: 910, sex: BiologicalSex.FEMALE },
+      };
+    case EmbedModuleKind.SCAN_VIEWER:
+      return {
+        targetSlug: 'CR',
+        patientContext: { ageDays: 910, sex: BiologicalSex.FEMALE },
+      };
     default:
       return {
         patientContext: { ageDays: 910, sex: BiologicalSex.FEMALE, weightKg: 13.4, heightCm: 92 },
@@ -293,6 +303,16 @@ async function runHttpProbe(kind: string) {
       body: JSON.stringify({
         question: 'What is the initial oral amoxicillin dose guidance for paediatric fever?',
         patient: { ageDays: 910, sex: BiologicalSex.FEMALE, weightKg: 13.4 },
+      }),
+    });
+  } else if (kind === 'blood') {
+    res = await fetch('/__demo/hq/v1/blood/compatibility', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        component: 'RED_CELLS',
+        donorGroup: 'O_NEGATIVE',
+        recipientGroup: 'A_POSITIVE',
       }),
     });
   } else if (kind === 'smart') {

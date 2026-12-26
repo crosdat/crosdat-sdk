@@ -71,6 +71,8 @@
             <option value="lab-result-check">lab-result-check</option>
             <option value="vaccine-schedule">vaccine-schedule</option>
             <option value="early-warning">early-warning</option>
+            <option value="blood-compatibility">blood-compatibility</option>
+            <option value="scan-viewer">scan-viewer</option>
           </select>
         </p>
         <div id="webcomponent-root"></div>
@@ -115,6 +117,8 @@
         'dose-prescriber': 'amoxicillin',
         'imaging-report': 'CHEST_XRAY',
         'lab-result-check': 'FULL_BLOOD_COUNT',
+        'blood-compatibility': 'RED_CELLS',
+        'scan-viewer': 'CR',
       };
       moduleSelect.addEventListener('change', () => {
         const selected = moduleSelect.value;

@@ -21,6 +21,8 @@ Runnable host application demonstrating how an external hospital portal or EHR e
 | `lab-result-check` | `LabResultCheckEmbed` | Laboratory result grading by age, sex, and pregnancy |
 | `vaccine-schedule` | `VaccineScheduleEmbed` | Routine vaccine schedule with overdue, due, upcoming, and given doses |
 | `early-warning` | `EarlyWarningEmbed` | NEWS2 and obstetric early-warning (MEOWS) score calculators |
+| `blood-compatibility` | `BloodCompatibilityEmbed` | ABO and RhD blood component compatibility checker with neonatal dual-group rules and emergency-release guidance |
+| `scan-viewer` | `ScanViewerEmbed` | Client-side DICOM scan viewer for local or host-loaded studies without server upload |
 
 ## Self-serve sandbox setup (`portal.crosdat.com`)
 

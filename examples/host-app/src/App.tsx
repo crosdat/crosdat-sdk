@@ -1,5 +1,6 @@
 import { registerClinicalEmbedElement } from '@crosdat/embed';
 import {
+  BloodCompatibilityEmbed,
   ClerkingEmbed,
   ClinicalCalculatorsEmbed,
   ClinicalEvidenceAskEmbed,
@@ -12,6 +13,7 @@ import {
   LabResultCheckEmbed,
   LabourCareGuideEmbed,
   NeonatalTpnEmbed,
+  ScanViewerEmbed,
   VaccineScheduleEmbed,
 } from '@crosdat/react';
 import {
@@ -58,6 +60,8 @@ const ALL_EMBED_MODULES: Array<{ value: EmbedModuleKind; label: string }> = [
   { value: EmbedModuleKind.LAB_RESULT_CHECK, label: 'lab-result-check' },
   { value: EmbedModuleKind.VACCINE_SCHEDULE, label: 'vaccine-schedule' },
   { value: EmbedModuleKind.EARLY_WARNING, label: 'early-warning' },
+  { value: EmbedModuleKind.BLOOD_COMPATIBILITY, label: 'blood-compatibility' },
+  { value: EmbedModuleKind.SCAN_VIEWER, label: 'scan-viewer' },
 ];
 
 type DemoViewMode = 'all-embeds' | 'http-api';
@@ -634,6 +638,20 @@ export function App() {
               >
                 Ask Evidence
               </button>
+              <button
+                type="button"
+                className="host-btn"
+                disabled={httpBusy}
+                onClick={() =>
+                  void callHeadlessGateway('v1/blood/compatibility', 'POST', {
+                    component: 'RED_CELLS',
+                    donorGroup: 'O_NEGATIVE',
+                    recipientGroup: 'A_POSITIVE',
+                  })
+                }
+              >
+                Blood Compatibility
+              </button>
               <button type="button" className="host-btn" disabled={httpBusy} onClick={() => void callHeadlessGateway('cds-services')}>
                 CDS Discovery
               </button>
@@ -882,6 +900,46 @@ export function App() {
                   onSafetyAlert={(al) => pushEvent('react:alert', 'early-warning', al)}
                   onFeedback={(event) => pushEvent('feedback', 'early-warning', event)}
                   onError={(err) => pushEvent('react:error', 'early-warning', err)}
+                />
+              </section>
+            ) : null}
+
+            {showModule(EmbedModuleKind.BLOOD_COMPATIBILITY) ? (
+              <section className="host-panel" data-testid="embed-blood-compatibility">
+                <div className="host-panel-head">
+                  <h2>React: BloodCompatibilityEmbed</h2>
+                  <span className="host-badge">module: blood-compatibility</span>
+                </div>
+                <BloodCompatibilityEmbed
+                  iframeTitle="ABO / RhD Blood Compatibility"
+                  component="RED_CELLS"
+                  patientContext={patientContext}
+                  minHeightPx={480}
+                  onReady={(info) => pushEvent('react:ready', info.module, info)}
+                  onOutput={(out) => pushEvent('react:output', 'blood-compatibility', out)}
+                  onSafetyAlert={(al) => pushEvent('react:alert', 'blood-compatibility', al)}
+                  onFeedback={(event) => pushEvent('feedback', 'blood-compatibility', event)}
+                  onError={(err) => pushEvent('react:error', 'blood-compatibility', err)}
+                />
+              </section>
+            ) : null}
+
+            {showModule(EmbedModuleKind.SCAN_VIEWER) ? (
+              <section className="host-panel" data-testid="embed-scan-viewer">
+                <div className="host-panel-head">
+                  <h2>React: ScanViewerEmbed</h2>
+                  <span className="host-badge">module: scan-viewer</span>
+                </div>
+                <ScanViewerEmbed
+                  iframeTitle="Client-Side DICOM Scan Viewer"
+                  modality="CR"
+                  patientContext={patientContext}
+                  minHeightPx={480}
+                  onReady={(info) => pushEvent('react:ready', info.module, info)}
+                  onOutput={(out) => pushEvent('react:output', 'scan-viewer', out)}
+                  onSafetyAlert={(al) => pushEvent('react:alert', 'scan-viewer', al)}
+                  onFeedback={(event) => pushEvent('feedback', 'scan-viewer', event)}
+                  onError={(err) => pushEvent('react:error', 'scan-viewer', err)}
                 />
               </section>
             ) : null}
