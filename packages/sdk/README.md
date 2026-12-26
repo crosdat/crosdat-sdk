@@ -7,7 +7,20 @@ Full documentation: [https://crosdat.com/docs/sdk](https://crosdat.com/docs/sdk)
 ## Installation
 
 ```bash
+# npm
+npm install @crosdat/sdk
+
+# pnpm
 pnpm add @crosdat/sdk
+
+# yarn
+yarn add @crosdat/sdk
+
+# bun
+bun add @crosdat/sdk
+
+# deno
+deno add npm:@crosdat/sdk
 ```
 
 ## Highlights

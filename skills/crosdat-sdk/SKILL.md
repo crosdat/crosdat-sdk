@@ -16,6 +16,31 @@ Use this skill when scaffolding or integrating **crosdat** clinical capabilities
 | React 18/19 `<*Embed />` components & `@crosdat/react/headless` hooks | `@crosdat/react` | https://crosdat.com/docs/embeds |
 | Model Context Protocol (`2025-06-18` Streamable-HTTP & stdio) server | `@crosdat/mcp` | https://crosdat.com/docs/mcp |
 
+## Installation
+
+```bash
+# @crosdat/sdk
+npm install @crosdat/sdk
+pnpm add @crosdat/sdk
+yarn add @crosdat/sdk
+bun add @crosdat/sdk
+deno add npm:@crosdat/sdk
+
+# @crosdat/embed
+npm install @crosdat/embed @crosdat/sdk
+pnpm add @crosdat/embed @crosdat/sdk
+yarn add @crosdat/embed @crosdat/sdk
+bun add @crosdat/embed @crosdat/sdk
+deno add npm:@crosdat/embed npm:@crosdat/sdk
+
+# @crosdat/react
+npm install @crosdat/react @crosdat/sdk
+pnpm add @crosdat/react @crosdat/sdk
+yarn add @crosdat/react @crosdat/sdk
+bun add @crosdat/react @crosdat/sdk
+deno add npm:@crosdat/react npm:@crosdat/sdk
+```
+
 ## Security & De-Identification Rules
 
 1. **Keep `ck_live_*` and `ck_test_*` server-side only.** Mint short-lived browser `sessionToken`s from your backend with `client.createEmbedSession({ module, origin, dpopJwkThumbprint })`.
@@ -102,5 +127,7 @@ Configure Claude Desktop, Cursor, Codex, or Windsurf over stdio:
   }
 }
 ```
+
+Or invoke the stdio server directly with `npx -y @crosdat/mcp`, `pnpm dlx @crosdat/mcp`, `yarn dlx @crosdat/mcp`, `bunx @crosdat/mcp`, or `deno run -A npm:@crosdat/mcp`.
 
 Or connect directly over Streamable-HTTP (`2025-06-18`) at `https://api.crosdat.com/api/v1/mcp` or embed `handleMcpHttpRequest(createClinicalKnowledgeMcpServer({ transport }), req)` inside any Node server.

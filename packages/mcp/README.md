@@ -4,6 +4,27 @@
 
 Full documentation: [https://crosdat.com/docs/mcp](https://crosdat.com/docs/mcp) · Remote Streamable-HTTP endpoint: `https://api.crosdat.com/api/v1/mcp` · Sandbox keys (`ck_test_*`): [https://portal.crosdat.com](https://portal.crosdat.com)
 
+## Installation
+
+Run `@crosdat/mcp` directly without installing (see [Standalone CLI](#standalone-cli-crosdat-mcp)), or install it alongside `@crosdat/sdk` for programmatic composition:
+
+```bash
+# npm
+npm install @crosdat/mcp @crosdat/sdk
+
+# pnpm
+pnpm add @crosdat/mcp @crosdat/sdk
+
+# yarn
+yarn add @crosdat/mcp @crosdat/sdk
+
+# bun
+bun add @crosdat/mcp @crosdat/sdk
+
+# deno
+deno add npm:@crosdat/mcp npm:@crosdat/sdk
+```
+
 ## Exposed Reference Clinical Tools
 
 1. `search_guidelines` — Retrieves cited excerpts from curated paediatric and neonatal guidelines, playbooks, and monographs.
@@ -22,7 +43,20 @@ Full documentation: [https://crosdat.com/docs/mcp](https://crosdat.com/docs/mcp)
 ## Standalone CLI (`crosdat-mcp`)
 
 ```bash
-CROSDAT_API_KEY="ck_live_..." npx @crosdat/mcp
+# npm
+CROSDAT_API_KEY="ck_live_..." npx -y @crosdat/mcp
+
+# pnpm
+CROSDAT_API_KEY="ck_live_..." pnpm dlx @crosdat/mcp
+
+# yarn
+CROSDAT_API_KEY="ck_live_..." yarn dlx @crosdat/mcp
+
+# bun
+CROSDAT_API_KEY="ck_live_..." bunx @crosdat/mcp
+
+# deno
+CROSDAT_API_KEY="ck_live_..." deno run -A npm:@crosdat/mcp
 ```
 
 ## Programmatic Composition

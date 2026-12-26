@@ -28,6 +28,86 @@ Documentation: [SDK Docs](https://crosdat.com/docs/sdk) · [Embeds Docs](https:/
 4. **Progressive customisation.** Style embedded modules with named presets (`crosdat-light`, `crosdat-dark`, `neutral-clinical`, `high-contrast`), semantic CSS tokens (`AppearanceConfig.variables`), slot classes (`AppearanceConfig.elements`), white-label footer control (`hideBranding`), configure host AI integration modes (`ClinicalAiHostOptions`: `crosdat-cloud`, `custom-endpoint`, `host-callbacks`, `disabled`), or build completely custom interfaces using `@crosdat/react/headless`.
 5. **De-identified clinical inputs.** SDK methods accept biological parameters (`ageDays`, `sex`, `weightKg`, `heightCm`, `gestationalAgeDays`, `allergyKeys`)—never patient names, medical record numbers, phone numbers, or addresses.
 
+## Installation
+
+Install the packages needed for your runtime with `npm`, `pnpm`, `yarn`, `bun`, or `deno`:
+
+### `@crosdat/sdk`
+
+```bash
+# npm
+npm install @crosdat/sdk
+
+# pnpm
+pnpm add @crosdat/sdk
+
+# yarn
+yarn add @crosdat/sdk
+
+# bun
+bun add @crosdat/sdk
+
+# deno
+deno add npm:@crosdat/sdk
+```
+
+### `@crosdat/embed`
+
+```bash
+# npm
+npm install @crosdat/embed @crosdat/sdk
+
+# pnpm
+pnpm add @crosdat/embed @crosdat/sdk
+
+# yarn
+yarn add @crosdat/embed @crosdat/sdk
+
+# bun
+bun add @crosdat/embed @crosdat/sdk
+
+# deno
+deno add npm:@crosdat/embed npm:@crosdat/sdk
+```
+
+### `@crosdat/react`
+
+```bash
+# npm
+npm install @crosdat/react @crosdat/sdk
+
+# pnpm
+pnpm add @crosdat/react @crosdat/sdk
+
+# yarn
+yarn add @crosdat/react @crosdat/sdk
+
+# bun
+bun add @crosdat/react @crosdat/sdk
+
+# deno
+deno add npm:@crosdat/react npm:@crosdat/sdk
+```
+
+### `@crosdat/mcp` (Standalone CLI)
+
+```bash
+# npm
+npx -y @crosdat/mcp
+
+# pnpm
+pnpm dlx @crosdat/mcp
+
+# yarn
+yarn dlx @crosdat/mcp
+
+# bun
+bunx @crosdat/mcp
+
+# deno
+deno run -A npm:@crosdat/mcp
+```
+
 ## Quickstart
 
 ### 1. Mint a Short-Lived Session on Your Server
@@ -97,6 +177,8 @@ export function PaediatricChart({ sessionToken }: { sessionToken: string }) {
   }
 }
 ```
+
+You can also invoke the stdio server directly with `pnpm dlx @crosdat/mcp`, `yarn dlx @crosdat/mcp`, `bunx @crosdat/mcp`, or `deno run -A npm:@crosdat/mcp`.
 
 ## Available Embed Modules
 

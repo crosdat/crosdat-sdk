@@ -7,7 +7,20 @@ Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/e
 ## Installation
 
 ```bash
+# npm
+npm install @crosdat/embed @crosdat/sdk
+
+# pnpm
 pnpm add @crosdat/embed @crosdat/sdk
+
+# yarn
+yarn add @crosdat/embed @crosdat/sdk
+
+# bun
+bun add @crosdat/embed @crosdat/sdk
+
+# deno
+deno add npm:@crosdat/embed npm:@crosdat/sdk
 ```
 
 ## Imperative DOM Mounting

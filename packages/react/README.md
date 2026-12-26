@@ -7,7 +7,20 @@ Full documentation: [https://crosdat.com/docs/embeds](https://crosdat.com/docs/e
 ## Installation
 
 ```bash
+# npm
+npm install @crosdat/react @crosdat/sdk
+
+# pnpm
 pnpm add @crosdat/react @crosdat/sdk
+
+# yarn
+yarn add @crosdat/react @crosdat/sdk
+
+# bun
+bun add @crosdat/react @crosdat/sdk
+
+# deno
+deno add npm:@crosdat/react npm:@crosdat/sdk
 ```
 
 ## Managed Runtime Embeds (`@crosdat/react`)
