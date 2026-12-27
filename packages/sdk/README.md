@@ -57,3 +57,7 @@ const evidence = await client.askClinicalEvidence({
 
 console.log(evidence.status, evidence.answerMarkdown, evidence.citations);
 ```
+
+## Legal
+
+Governed by the [crosdat Developer, API, SDK, Embed, and MCP Terms](https://crosdat.com/developers/terms) and [Privacy Policy](https://crosdat.com/privacy).

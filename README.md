@@ -207,3 +207,7 @@ pnpm -r test
 ```
 
 See [`examples/`](./examples) for runnable vanilla HTML, React EHR, and MCP configuration templates.
+
+## Legal & Developer Terms
+
+Use of crosdatSDK packages, runtime embeds, APIs, and the Model Context Protocol (MCP) server is governed by the [crosdat Developer, API, SDK, Embed, and MCP Terms](https://crosdat.com/developers/terms) and the [crosdat Commercial and Clinical Privacy Policy](https://crosdat.com/privacy), issued by crosdat Intellectuals Ltd.

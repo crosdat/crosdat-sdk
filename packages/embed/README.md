@@ -75,3 +75,7 @@ registerClinicalEmbedElement();
 ```
 
 Dispatches `crosdat:ready`, `crosdat:output`, `crosdat:alert`, `crosdat:analytics`, `crosdat:feedback`, and `crosdat:error` DOM `CustomEvent`s.
+
+## Legal
+
+Governed by the [crosdat Developer, API, SDK, Embed, and MCP Terms](https://crosdat.com/developers/terms) and [Privacy Policy](https://crosdat.com/privacy).

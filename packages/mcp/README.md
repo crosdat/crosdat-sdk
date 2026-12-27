@@ -87,3 +87,7 @@ const server = createClinicalKnowledgeMcpServer({ transport: client }).registerT
 
 runMcpStdioServer(server);
 ```
+
+## Legal
+
+Governed by the [crosdat Developer, API, SDK, Embed, and MCP Terms](https://crosdat.com/developers/terms) and [Privacy Policy](https://crosdat.com/privacy).
