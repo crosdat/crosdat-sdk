@@ -25,12 +25,15 @@ export {
   BiologicalSex,
   ClinicalAiMode,
   ClinicalAlertSeverity,
+  EMBED_MODULE_CATALOG,
+  EMBED_MODULE_LIST,
   EmbedModuleKind,
   EvidenceAnswerStatus,
   PregnancyContext,
   ResultInterpretation,
   TelemetryMode,
   TerminologySystem,
+  type EmbedModuleCatalogEntry,
 } from './enums.js';
 export { CrosdatApiError } from './errors.js';
 export type {

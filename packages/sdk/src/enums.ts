@@ -32,6 +32,99 @@ export const EmbedModuleKind = {
 export type EmbedModuleKind = (typeof EmbedModuleKind)[keyof typeof EmbedModuleKind];
 
 /**
+ * Canonical metadata for a runtime clinical embed module.
+ */
+export interface EmbedModuleCatalogEntry {
+  readonly id: EmbedModuleKind;
+  readonly label: string;
+  readonly reactComponent: string;
+}
+
+/**
+ * Canonical catalog keyed by {@link EmbedModuleKind}. Adding a new member to
+ * `EmbedModuleKind` requires adding its entry here so downstream tools (like
+ * Studio and docs) stay in sync automatically.
+ */
+export const EMBED_MODULE_CATALOG: Readonly<Record<EmbedModuleKind, EmbedModuleCatalogEntry>> = {
+  [EmbedModuleKind.CLERKING]: {
+    id: EmbedModuleKind.CLERKING,
+    label: 'Clerking Wizard',
+    reactComponent: 'ClerkingEmbed',
+  },
+  [EmbedModuleKind.GROWTH_CHART]: {
+    id: EmbedModuleKind.GROWTH_CHART,
+    label: 'Growth Chart',
+    reactComponent: 'GrowthChartEmbed',
+  },
+  [EmbedModuleKind.CLINICAL_CALCULATORS]: {
+    id: EmbedModuleKind.CLINICAL_CALCULATORS,
+    label: 'Clinical Calculators',
+    reactComponent: 'ClinicalCalculatorsEmbed',
+  },
+  [EmbedModuleKind.DOSE_PRESCRIBER]: {
+    id: EmbedModuleKind.DOSE_PRESCRIBER,
+    label: 'Dose Prescriber',
+    reactComponent: 'DosePrescriberEmbed',
+  },
+  [EmbedModuleKind.NEONATAL_TPN]: {
+    id: EmbedModuleKind.NEONATAL_TPN,
+    label: 'Neonatal TPN',
+    reactComponent: 'NeonatalTpnEmbed',
+  },
+  [EmbedModuleKind.CLINICAL_GUIDE]: {
+    id: EmbedModuleKind.CLINICAL_GUIDE,
+    label: 'Clinical Guide',
+    reactComponent: 'ClinicalGuideEmbed',
+  },
+  [EmbedModuleKind.EVIDENCE_ASK]: {
+    id: EmbedModuleKind.EVIDENCE_ASK,
+    label: 'Evidence Ask',
+    reactComponent: 'ClinicalEvidenceAskEmbed',
+  },
+  [EmbedModuleKind.LABOUR_CARE_GUIDE]: {
+    id: EmbedModuleKind.LABOUR_CARE_GUIDE,
+    label: 'Labour Care Guide',
+    reactComponent: 'LabourCareGuideEmbed',
+  },
+  [EmbedModuleKind.IMAGING_REPORT]: {
+    id: EmbedModuleKind.IMAGING_REPORT,
+    label: 'Imaging Report',
+    reactComponent: 'ImagingReportEmbed',
+  },
+  [EmbedModuleKind.LAB_RESULT_CHECK]: {
+    id: EmbedModuleKind.LAB_RESULT_CHECK,
+    label: 'Lab Result Check',
+    reactComponent: 'LabResultCheckEmbed',
+  },
+  [EmbedModuleKind.VACCINE_SCHEDULE]: {
+    id: EmbedModuleKind.VACCINE_SCHEDULE,
+    label: 'Vaccine Schedule',
+    reactComponent: 'VaccineScheduleEmbed',
+  },
+  [EmbedModuleKind.EARLY_WARNING]: {
+    id: EmbedModuleKind.EARLY_WARNING,
+    label: 'Early Warning',
+    reactComponent: 'EarlyWarningEmbed',
+  },
+  [EmbedModuleKind.BLOOD_COMPATIBILITY]: {
+    id: EmbedModuleKind.BLOOD_COMPATIBILITY,
+    label: 'Blood Compatibility',
+    reactComponent: 'BloodCompatibilityEmbed',
+  },
+  [EmbedModuleKind.SCAN_VIEWER]: {
+    id: EmbedModuleKind.SCAN_VIEWER,
+    label: 'Scan Viewer (DICOM)',
+    reactComponent: 'ScanViewerEmbed',
+  },
+};
+
+/**
+ * Ordered list of all runtime clinical embed modules derived from
+ * {@link EMBED_MODULE_CATALOG}.
+ */
+export const EMBED_MODULE_LIST: readonly EmbedModuleCatalogEntry[] = Object.values(EMBED_MODULE_CATALOG);
+
+/**
  * Pregnancy state used to choose reference ranges and early-warning scales.
  */
 export const PregnancyContext = {
