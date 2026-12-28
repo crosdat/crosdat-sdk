@@ -267,10 +267,69 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
       'primary-color',
       'density',
       'growth-options',
+      'patient-context',
+      'facility-overrides',
+      'ai',
     ];
   }
 
   private mounted: MountedClinicalEmbed | null = null;
+  private patientContextValue: PatientClinicalContext | undefined;
+  private facilityOverridesValue: FacilityClinicalOverridesInput | undefined;
+  private aiValue: ClinicalAiHostOptions | undefined;
+
+  /**
+   * Current de-identified patient clinical context applied to the embedded module.
+   */
+  public get patientContext(): PatientClinicalContext | undefined {
+    return this.patientContextValue;
+  }
+
+  /**
+   * Updates the de-identified patient context and dispatches `UPDATE_CONTEXT`
+   * to the mounted iframe (queued automatically until handshake readiness).
+   */
+  public set patientContext(value: PatientClinicalContext | undefined) {
+    this.patientContextValue = value;
+    if (value && this.mounted) {
+      this.mounted.updatePatientContext(value);
+    }
+  }
+
+  /**
+   * Current hospital-local facility clinical overrides applied to the embedded module.
+   */
+  public get facilityOverrides(): FacilityClinicalOverridesInput | undefined {
+    return this.facilityOverridesValue;
+  }
+
+  /**
+   * Updates facility clinical overrides and dispatches `UPDATE_FACILITY_OVERRIDES`
+   * to the mounted iframe (queued automatically until handshake readiness).
+   */
+  public set facilityOverrides(value: FacilityClinicalOverridesInput | undefined) {
+    this.facilityOverridesValue = value;
+    if (value && this.mounted) {
+      this.mounted.updateFacilityOverrides(value);
+    }
+  }
+
+  /**
+   * Current host AI integration options configured on this embed element.
+   */
+  public get ai(): ClinicalAiHostOptions | undefined {
+    return this.aiValue;
+  }
+
+  /**
+   * Updates host AI integration options and remounts the active frame when connected.
+   */
+  public set ai(value: ClinicalAiHostOptions | undefined) {
+    this.aiValue = value;
+    if (this.isConnected && this.mounted) {
+      this.remount();
+    }
+  }
 
   /** Connects the custom element and mounts the iframe when required attributes exist. */
   public connectedCallback(): void {
@@ -287,7 +346,30 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
   public attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
     if (oldValue === newValue) return;
     if (name === 'growth-options' && this.mounted) {
-      this.mounted.updateGrowthOptions(this.readGrowthOptionsAttribute() ?? {});
+      this.mounted.updateGrowthOptions(this.readJsonObjectAttribute<GrowthChartEmbedOptions>('growth-options') ?? {});
+      return;
+    }
+    if (name === 'patient-context') {
+      const parsed = this.readJsonObjectAttribute<PatientClinicalContext>('patient-context');
+      this.patientContextValue = parsed;
+      if (parsed && this.mounted) {
+        this.mounted.updatePatientContext(parsed);
+      }
+      return;
+    }
+    if (name === 'facility-overrides') {
+      const parsed = this.readJsonObjectAttribute<FacilityClinicalOverridesInput>('facility-overrides');
+      this.facilityOverridesValue = parsed;
+      if (parsed && this.mounted) {
+        this.mounted.updateFacilityOverrides(parsed);
+      }
+      return;
+    }
+    if (name === 'ai') {
+      this.aiValue = this.readJsonObjectAttribute<ClinicalAiHostOptions>('ai');
+      if (this.isConnected && this.mounted) {
+        this.remount();
+      }
       return;
     }
     if (
@@ -307,16 +389,25 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
     }
   }
 
-  private readGrowthOptionsAttribute(): GrowthChartEmbedOptions | undefined {
-    const raw = this.getAttribute('growth-options');
+  private readJsonObjectAttribute<T>(attrName: string): T | undefined {
+    const raw = this.getAttribute(attrName);
     if (!raw) return undefined;
     try {
       const parsed = JSON.parse(raw) as unknown;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return parsed as GrowthChartEmbedOptions;
+        return parsed as T;
       }
+      this.dispatchEvent(
+        new CustomEvent('crosdat:error', {
+          detail: { code: 'INVALID_JSON_ATTRIBUTE', message: `Attribute "${attrName}" must be a JSON object.` },
+        }),
+      );
     } catch {
-      // Ignore malformed JSON attribute values.
+      this.dispatchEvent(
+        new CustomEvent('crosdat:error', {
+          detail: { code: 'INVALID_JSON_ATTRIBUTE', message: `Failed to parse JSON in attribute "${attrName}".` },
+        }),
+      );
     }
     return undefined;
   }
@@ -352,6 +443,13 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
     if (!module || !sessionToken) {
       return;
     }
+    const patientContext =
+      this.patientContextValue ??
+      this.readJsonObjectAttribute<PatientClinicalContext>('patient-context');
+    const facilityOverrides =
+      this.facilityOverridesValue ??
+      this.readJsonObjectAttribute<FacilityClinicalOverridesInput>('facility-overrides');
+    const ai = this.aiValue ?? this.readJsonObjectAttribute<ClinicalAiHostOptions>('ai');
     this.mounted = mountClinicalEmbed(this, {
       embedBaseUrl,
       apiBaseUrl: this.getAttribute('api-base-url') ?? undefined,
@@ -359,7 +457,10 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
       sessionToken,
       targetSlug: this.getAttribute('target-slug') ?? undefined,
       appearance: this.readAppearanceAttributes(),
-      growthOptions: this.readGrowthOptionsAttribute(),
+      growthOptions: this.readJsonObjectAttribute<GrowthChartEmbedOptions>('growth-options'),
+      patientContext,
+      facilityOverrides,
+      ai,
       onReady: (detail) => this.dispatchEvent(new CustomEvent('crosdat:ready', { detail })),
       onClinicalOutput: (detail) =>
         this.dispatchEvent(new CustomEvent('crosdat:output', { detail })),

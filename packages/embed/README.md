@@ -52,11 +52,14 @@ These modules read their data from `patientContext` and return results through `
 | `imaging-report` | — (`targetSlug` picks the report) | The finished report (`action: 'saved'`) |
 | `lab-result-check` | `ageDays`, `sex`, `pregnancyContext` (`targetSlug` picks the test) | Grades for each value |
 | `vaccine-schedule` | `ageDays`, `immunisations` | Each scheduled dose with its status |
-| `early-warning` | `ageDays`, `sex`, `pregnancyContext`, `vitalSigns` | The scale and score |
+| `early-warning` | `ageDays`, `sex`, `pregnancyContext`, `vitalSigns` | The PEWS, NEWS2, or MEOWS scale and score |
 | `blood-compatibility` | — (`targetSlug` picks the component) | Compatibility verdict, safety alerts, and emergency-release guidance |
 | `scan-viewer` | — (`targetSlug` hints the DICOM modality) | Viewer events (never carries pixel data or identifiers) |
+| `caregiver-return-sheet` | — (`targetSlug` picks the playbook slug) | Printable guideline-anchored urgent-return sheet and clinician-review disclaimer |
 
 ## Custom Element (`<crosdat-clinical-embed>`)
+
+Supports string attributes plus JSON-encoded `patient-context`, `facility-overrides`, `growth-options`, and `ai` attributes (and matching JS property setters `element.patientContext`, `element.facilityOverrides`, and `element.ai`, which queue updates until frame readiness).
 
 ```ts
 import { registerClinicalEmbedElement } from '@crosdat/embed';
@@ -71,6 +74,7 @@ registerClinicalEmbedElement();
   target-slug="apgar"
   session-token="eyJ..."
   theme="neutral-clinical"
+  patient-context='{"ageDays":400,"sex":"MALE","weightKg":10}'
 ></crosdat-clinical-embed>
 ```
 

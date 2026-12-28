@@ -399,4 +399,66 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     scan.unmount();
     container.remove();
   });
+
+  it('supports caregiver-return-sheet and JSON attributes / property setters on CrosdatClinicalEmbedElement', () => {
+    registerClinicalEmbedElement();
+    const el = document.createElement('crosdat-clinical-embed') as HTMLElement & {
+      patientContext?: Record<string, unknown>;
+      facilityOverrides?: Record<string, unknown>;
+      ai?: Record<string, unknown>;
+    };
+    const errors: Array<{ code?: string }> = [];
+    el.addEventListener('crosdat:error', (evt) => {
+      errors.push((evt as CustomEvent<{ code?: string }>).detail);
+    });
+    el.setAttribute('embed-base-url', 'https://embed.crosdat.com');
+    el.setAttribute('module', EmbedModuleKind.CAREGIVER_RETURN_SHEET);
+    el.setAttribute('session-token', 'tok_cg_1');
+    el.setAttribute('patient-context', JSON.stringify({ ageDays: 400, sex: 'MALE', weightKg: 10 }));
+    el.setAttribute('facility-overrides', '{not-json');
+    el.setAttribute('ai', JSON.stringify({ mode: 'disabled' }));
+
+    document.body.appendChild(el);
+    expect(errors.some((e) => e.code === 'INVALID_JSON_ATTRIBUTE')).toBe(true);
+
+    const iframe = el.querySelector('iframe');
+    expect(iframe).not.toBeNull();
+    expect(iframe!.src).toContain('https://embed.crosdat.com/caregiver-return-sheet#crosdat=');
+
+    const hashPart = iframe!.src.slice(iframe!.src.indexOf('#crosdat='));
+    window.history.replaceState(null, '', `/embed/caregiver-return-sheet${hashPart}`);
+    const decoded = consumeBootstrapFragment(window);
+    expect(decoded?.patientContext).toEqual({ ageDays: 400, sex: 'MALE', weightKg: 10 });
+    expect(decoded?.ai).toEqual({ mode: 'disabled' });
+
+    const postSpy = vi.spyOn(iframe!.contentWindow!, 'postMessage');
+    el.patientContext = { ageDays: 500, sex: 'FEMALE', weightKg: 12 };
+    el.facilityOverrides = { facilityId: 'fac-live' };
+    // Before READY handshake, messages remain queued (not posted yet).
+    expect(postSpy).not.toHaveBeenCalled();
+
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        origin: 'https://embed.crosdat.com',
+        data: {
+          channel: CROSDAT_EMBED_CHANNEL,
+          channelNonce: decoded!.channelNonce,
+          kind: FrameToHostMessageKind.READY,
+          module: EmbedModuleKind.CAREGIVER_RETURN_SHEET,
+          heightPx: 520,
+        },
+      }),
+    );
+
+    expect(postSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'UPDATE_CONTEXT' }),
+      'https://embed.crosdat.com',
+    );
+    expect(postSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'UPDATE_FACILITY_OVERRIDES' }),
+      'https://embed.crosdat.com',
+    );
+
+    el.remove();
+  });
 });
