@@ -288,17 +288,15 @@ export const PrescribingAlertCode = {
 export type PrescribingAlertCode =
   (typeof PrescribingAlertCode)[keyof typeof PrescribingAlertCode];
 
+// TODO: Review localized caregiver return criteria in reference-medical-contents before enabling non-English caregiver sheet locales.
 /**
  * Locale identifier accepted by the caregiver urgent-return sheet API.
+ * Restricted to English (`'en'`) until localized sources are clinically verified.
  */
 export const CaregiverSheetLanguage = {
   EN: 'en',
-  PCM: 'pcm',
-  HA: 'ha',
-  YO: 'yo',
-  IG: 'ig',
-  FR: 'fr',
 } as const;
+/** Union of active caregiver urgent-return sheet locale identifier strings. */
 export type CaregiverSheetLanguage =
   (typeof CaregiverSheetLanguage)[keyof typeof CaregiverSheetLanguage];
 

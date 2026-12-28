@@ -1,6 +1,7 @@
 import { registerClinicalEmbedElement } from '@crosdat/embed';
 import {
   BloodCompatibilityEmbed,
+  CaregiverReturnSheetEmbed,
   ClerkingEmbed,
   ClinicalCalculatorsEmbed,
   ClinicalEvidenceAskEmbed,

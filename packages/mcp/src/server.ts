@@ -397,7 +397,8 @@ export class ClinicalKnowledgeMcpServer {
 
   /**
    * Processes a single JSON-RPC 2.0 MCP message (`initialize`, `ping`,
-   * `tools/list`, `tools/call`, or notifications) and extracts W3C `traceparent`
+   * `tools/list`, `tools/call`, `resources/list`, `resources/read`,
+   * `prompts/list`, `prompts/get`, or notifications) and extracts W3C `traceparent`
    * propagation metadata from `params._meta`.
    *
    * @param request - Parsed JSON-RPC 2.0 envelope.

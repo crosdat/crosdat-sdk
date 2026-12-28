@@ -204,6 +204,19 @@ export function buildReferenceClinicalMcpTools(
             items: { type: 'string' },
             description: 'Optional active presenting complaint or playbook slugs to scope retrieval.',
           },
+          toolHints: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Optional explicit tool hints (dosing, growth, calculator:<slug>, early-warning).',
+          },
+          vitals: {
+            type: 'object',
+            description: 'Optional explicit vital signs enabling deterministic early-warning scoring.',
+          },
+          calculatorInputs: {
+            type: 'object',
+            description: 'Optional explicit calculator input map enabling deterministic calculator scoring.',
+          },
           maxCitations: {
             type: 'number',
             minimum: 1,
@@ -668,7 +681,10 @@ export function buildReferenceClinicalMcpTools(
       inputSchema: {
         type: 'object',
         properties: {
-          system: { type: 'string', enum: ['snomed', 'loinc', 'icd11', 'rxnorm', 'icd10', 'atc'] },
+          system: {
+            type: 'string',
+            enum: ['snomed', 'loinc', 'icd11', 'rxnorm', 'icd10', 'atc', 'awareCategory'],
+          },
           code: { type: 'string' },
         },
         required: ['system', 'code'],
@@ -717,26 +733,41 @@ export function buildReferenceClinicalMcpTools(
       inputSchema: {
         type: 'object',
         properties: {
-          playbookSlug: { type: 'string' },
+          playbookSlug: {
+            type: 'string',
+            description: 'Compiled playbook slug (required unless conditionKey is provided).',
+          },
+          conditionKey: {
+            type: 'string',
+            description: 'Compiled condition key or title when playbookSlug is omitted.',
+          },
           ageGroup: {
             type: 'string',
             enum: ['NEONATE', 'INFANT', 'CHILD', 'ADOLESCENT', 'MATERNAL', 'ADULT'],
           },
-          language: { type: 'string', enum: ['en', 'pcm', 'ha', 'yo', 'ig', 'fr'] },
+          // TODO: Review localized caregiver return criteria in reference-medical-contents before enabling non-English caregiver sheet locales.
+          language: {
+            type: 'string',
+            enum: ['en'],
+            description: 'Restricted to English (en) until localized sources are clinically verified.',
+          },
           facilityDisplayFooter: { type: 'string' },
         },
-        required: ['playbookSlug'],
       },
       handler: async (raw) => {
+        const input = raw as unknown as CaregiverReturnSheetInput;
+        const hasSlug = typeof input?.playbookSlug === 'string' && input.playbookSlug.trim().length > 0;
+        const hasCondition = typeof input?.conditionKey === 'string' && input.conditionKey.trim().length > 0;
+        if (!hasSlug && !hasCondition) {
+          throw new Error('generate_caregiver_return_sheet requires either `playbookSlug` or `conditionKey`.');
+        }
         if (!transport.generateCaregiverReturnSheet) {
           return {
             isError: true,
             content: [{ type: 'text', text: 'generate_caregiver_return_sheet is not supported by the active ClinicalTransport.' }],
           };
         }
-        return toStructuredToolResult(
-          await transport.generateCaregiverReturnSheet(raw as unknown as CaregiverReturnSheetInput),
-        );
+        return toStructuredToolResult(await transport.generateCaregiverReturnSheet(input));
       },
     },
   ];

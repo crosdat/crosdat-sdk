@@ -471,7 +471,11 @@ describe('@crosdat/react components and headless clinical hooks', () => {
         contentVersion: '2026.12',
         citations: [],
       })),
+      listCalculators: vi.fn(async () => [{ slug: 'pews', displayName: 'PEWS', category: 'scoring', version: '1' }]),
       listClerkingComplaints: vi.fn(async () => []),
+      listDosingMedications: vi.fn(async () => [{ key: 'amoxicillin', name: 'Amoxicillin', defaultRoutes: ['PO'] }]),
+      listInvestigations: vi.fn(async () => [{ key: 'FBC', title: 'Full Blood Count', fields: [] }]),
+      listGuidelineCatalog: vi.fn(async () => [{ slug: 'paediatric-pneumonia', title: 'Paediatric Pneumonia' }]),
       checkPrescribingSafety: vi.fn(async () => ({
         safeToProceed: true,
         alerts: [],
@@ -514,11 +518,13 @@ describe('@crosdat/react components and headless clinical hooks', () => {
       })),
     };
     const client = createCrosdatClient({ transport });
+    const providerOverrides = { facilityId: 'fac-provider-1', formulary: [] };
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <CrosdatClinicalProvider
         client={client}
         embedBaseUrl="https://embed.crosdat.com"
         sessionToken="tok_all_hooks"
+        facilityOverrides={providerOverrides}
       >
         {children}
       </CrosdatClinicalProvider>
@@ -569,17 +575,22 @@ describe('@crosdat/react components and headless clinical hooks', () => {
     });
     expect(lcg.result.current.data?.dilationStallDetected).toBe(false);
 
-    const cat = renderHook(() => useClinicalCatalog('complaints'), { wrapper });
-    await act(async () => {
-      await cat.result.current.evaluate();
-    });
-    expect(cat.result.current.data).toEqual([]);
+    for (const kind of ['calculators', 'complaints', 'medications', 'investigations', 'guidelines'] as const) {
+      const cat = renderHook(() => useClinicalCatalog(kind), { wrapper });
+      await act(async () => {
+        await cat.result.current.evaluate();
+      });
+      expect(Array.isArray(cat.result.current.data)).toBe(true);
+    }
 
     const rx = renderHook(() => usePrescribingSafetyCheck(), { wrapper });
     await act(async () => {
       await rx.result.current.evaluate({ orders: [], patient: {} });
     });
     expect(rx.result.current.data?.safeToProceed).toBe(true);
+    expect(transport.checkPrescribingSafety).toHaveBeenCalledWith(
+      expect.objectContaining({ facilityOverrides: providerOverrides }),
+    );
 
     const val = renderHook(() => useTerminologyValidation(), { wrapper });
     await act(async () => {

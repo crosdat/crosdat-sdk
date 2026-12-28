@@ -890,6 +890,10 @@ export interface AskClinicalEvidenceInput {
   contextSlugs?: string[];
   /** Optional explicit tool hints (`dosing`, `growth`, `calculator:<slug>`, `early-warning`). */
   toolHints?: string[];
+  /** Optional explicitly measured vital signs enabling deterministic early-warning scoring. */
+  vitals?: EarlyWarningEvaluationInput['vitals'];
+  /** Optional explicit calculator input map enabling deterministic calculator evaluation. */
+  calculatorInputs?: Record<string, number | string | boolean>;
   /** Optional hospital-local formulary, substitution, and lab overrides. */
   facilityOverrides?: FacilityClinicalOverridesInput;
   /** Maximum number of supporting passage citations to return. */
@@ -1378,13 +1382,16 @@ export interface FhirEvaluateResult {
 
 // -- Caregiver Urgent-Return Sheet --------------------------------------------
 
-/** Input payload for `POST /v1/caregiver-sheet/generate`. */
+/** Input payload for `POST /v1/caregiver-sheet/generate`. Supply `playbookSlug` or `conditionKey`. */
 export interface CaregiverReturnSheetInput {
-  /** Compiled playbook slug or condition key. */
-  playbookSlug: string;
+  /** Compiled playbook slug (required unless `conditionKey` is provided). */
+  playbookSlug?: string;
+  /** Compiled condition key or title when `playbookSlug` is omitted. */
+  conditionKey?: string;
   /** Optional patient age group label. */
   ageGroup?: CaregiverSheetAgeGroup;
-  /** Optional requested locale (defaults to `'en'`; falls back to reviewed English when unavailable). */
+  // TODO: Review localized caregiver return criteria in reference-medical-contents before enabling non-English caregiver sheet locales.
+  /** Optional locale identifier (restricted to `'en'` until localized sources are clinically verified). */
   language?: CaregiverSheetLanguage;
   /** Optional non-PHI facility display footer printed at the bottom of the sheet. */
   facilityDisplayFooter?: string;

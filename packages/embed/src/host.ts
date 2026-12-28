@@ -253,6 +253,11 @@ export function mountClinicalEmbed(
  * hospital portals without React.
  */
 export class CrosdatClinicalEmbedElement extends HTMLElement {
+  /**
+   * Lists HTML attributes observed for reactive embed updates.
+   *
+   * @returns Array of observed attribute names.
+   */
   public static get observedAttributes(): string[] {
     return [
       'embed-base-url',
@@ -277,9 +282,12 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
   private patientContextValue: PatientClinicalContext | undefined;
   private facilityOverridesValue: FacilityClinicalOverridesInput | undefined;
   private aiValue: ClinicalAiHostOptions | undefined;
+  private readonly invalidJsonAttrs = new Map<string, string>();
 
   /**
    * Current de-identified patient clinical context applied to the embedded module.
+   *
+   * @returns Active patient context object, or `undefined` when unset.
    */
   public get patientContext(): PatientClinicalContext | undefined {
     return this.patientContextValue;
@@ -288,6 +296,8 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
   /**
    * Updates the de-identified patient context and dispatches `UPDATE_CONTEXT`
    * to the mounted iframe (queued automatically until handshake readiness).
+   *
+   * @param value - De-identified patient clinical context, or `undefined` to clear.
    */
   public set patientContext(value: PatientClinicalContext | undefined) {
     this.patientContextValue = value;
@@ -298,6 +308,8 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
 
   /**
    * Current hospital-local facility clinical overrides applied to the embedded module.
+   *
+   * @returns Active facility override configuration, or `undefined` when unset.
    */
   public get facilityOverrides(): FacilityClinicalOverridesInput | undefined {
     return this.facilityOverridesValue;
@@ -306,6 +318,8 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
   /**
    * Updates facility clinical overrides and dispatches `UPDATE_FACILITY_OVERRIDES`
    * to the mounted iframe (queued automatically until handshake readiness).
+   *
+   * @param value - Hospital-local override configuration, or `undefined` to clear.
    */
   public set facilityOverrides(value: FacilityClinicalOverridesInput | undefined) {
     this.facilityOverridesValue = value;
@@ -316,6 +330,8 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
 
   /**
    * Current host AI integration options configured on this embed element.
+   *
+   * @returns Active host AI options, or `undefined` when unset.
    */
   public get ai(): ClinicalAiHostOptions | undefined {
     return this.aiValue;
@@ -323,6 +339,8 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
 
   /**
    * Updates host AI integration options and remounts the active frame when connected.
+   *
+   * @param value - Host AI integration configuration, or `undefined` to clear.
    */
   public set ai(value: ClinicalAiHostOptions | undefined) {
     this.aiValue = value;
@@ -342,7 +360,13 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
     this.mounted = null;
   }
 
-  /** Reacts to observed attribute changes. */
+  /**
+   * Reacts to observed attribute changes.
+   *
+   * @param name - Changed attribute name.
+   * @param oldValue - Previous attribute value, or `null` if newly added.
+   * @param newValue - New attribute value, or `null` if removed.
+   */
   public attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
     if (oldValue === newValue) return;
     if (name === 'growth-options' && this.mounted) {
@@ -391,23 +415,33 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
 
   private readJsonObjectAttribute<T>(attrName: string): T | undefined {
     const raw = this.getAttribute(attrName);
-    if (!raw) return undefined;
+    if (!raw) {
+      this.invalidJsonAttrs.delete(attrName);
+      return undefined;
+    }
     try {
       const parsed = JSON.parse(raw) as unknown;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        this.invalidJsonAttrs.delete(attrName);
         return parsed as T;
       }
-      this.dispatchEvent(
-        new CustomEvent('crosdat:error', {
-          detail: { code: 'INVALID_JSON_ATTRIBUTE', message: `Attribute "${attrName}" must be a JSON object.` },
-        }),
-      );
+      if (this.invalidJsonAttrs.get(attrName) !== raw) {
+        this.invalidJsonAttrs.set(attrName, raw);
+        this.dispatchEvent(
+          new CustomEvent('crosdat:error', {
+            detail: { code: 'INVALID_JSON_ATTRIBUTE', message: `Attribute "${attrName}" must be a JSON object.` },
+          }),
+        );
+      }
     } catch {
-      this.dispatchEvent(
-        new CustomEvent('crosdat:error', {
-          detail: { code: 'INVALID_JSON_ATTRIBUTE', message: `Failed to parse JSON in attribute "${attrName}".` },
-        }),
-      );
+      if (this.invalidJsonAttrs.get(attrName) !== raw) {
+        this.invalidJsonAttrs.set(attrName, raw);
+        this.dispatchEvent(
+          new CustomEvent('crosdat:error', {
+            detail: { code: 'INVALID_JSON_ATTRIBUTE', message: `Failed to parse JSON in attribute "${attrName}".` },
+          }),
+        );
+      }
     }
     return undefined;
   }

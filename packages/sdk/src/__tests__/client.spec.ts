@@ -425,9 +425,13 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
   });
 
   it('routes commercial clinical intelligence, FHIR, terminology, envelope, and origin-root CDS Hooks endpoints', async () => {
-    const urls: string[] = [];
-    const fetchFn: typeof fetch = vi.fn(async (input) => {
-      urls.push(typeof input === 'string' ? input : input.toString());
+    const calls: Array<{ url: string; method: string; body: string | undefined }> = [];
+    const fetchFn: typeof fetch = vi.fn(async (input, init) => {
+      calls.push({
+        url: typeof input === 'string' ? input : input.toString(),
+        method: init?.method ?? 'GET',
+        body: typeof init?.body === 'string' ? init.body : undefined,
+      });
       return new Response(JSON.stringify({ data: { ok: true, cards: [] } }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -441,6 +445,9 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
       fetchFn,
     });
 
+    await client.listClerkingComplaints();
+    await client.listDosingMedications();
+    await client.listGuidelineCatalog();
     await client.evaluateEarlyWarning({ scale: 'PEWS', vitals: { respiratoryRate: 30 } });
     await client.evaluateLabourCareGuide({ observations: [] });
     await client.checkPrescribingSafety({ orders: [], patient: {} });
@@ -449,11 +456,14 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
     await client.translateTerminologyCode({ sourceSystem: 'snomed', code: '386661006' });
     await client.normalizeClinicalTerm({ term: 'PCV' });
     await client.evaluateFhirBundle({ resourceType: 'Bundle', type: 'collection', entry: [] });
-    await client.generateCaregiverReturnSheet({ playbookSlug: 'paediatric-pneumonia' });
+    await client.generateCaregiverReturnSheet({ conditionKey: 'paediatric-pneumonia' });
     await client.requestBundleEnvelope();
-    await client.invokeCdsHook('crosdat-paediatric-triage', { hook: 'patient-view', context: {} });
+    const cds = await client.invokeCdsHook('crosdat-paediatric-triage', { hook: 'patient-view', context: {} });
 
-    expect(urls).toEqual([
+    expect(calls.map((c) => c.url)).toEqual([
+      'https://api.crosdat.com/api/v1/clerking/complaints',
+      'https://api.crosdat.com/api/v1/dosing/medications',
+      'https://api.crosdat.com/api/v1/guidelines/catalog',
       'https://api.crosdat.com/api/v1/early-warning/evaluate',
       'https://api.crosdat.com/api/v1/labour-care-guide/evaluate',
       'https://api.crosdat.com/api/v1/prescribing/check-safety',
@@ -466,5 +476,66 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
       'https://api.crosdat.com/api/v1/bundle/envelope',
       'https://api.crosdat.com/cds-services/crosdat-paediatric-triage',
     ]);
+    expect(calls[0]?.method).toBe('GET');
+    expect(calls[11]?.method).toBe('POST');
+    expect(JSON.parse(calls[11]?.body ?? '{}')).toEqual({ conditionKey: 'paediatric-pneumonia' });
+    expect(cds).toEqual({ data: { ok: true, cards: [] } });
+  });
+
+  it('retries invokeCdsHook on 503, rotates DPoP-Nonce, and parses structured JSON error responses', async () => {
+    let attempts = 0;
+    const fetchFn: typeof fetch = vi.fn(async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        return new Response(JSON.stringify({ error: { code: 'TEMPORARILY_UNAVAILABLE', message: 'retry' } }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json', 'DPoP-Nonce': 'nonce-cds-2' },
+        });
+      }
+      return new Response(JSON.stringify({ cards: [{ summary: 'Urgent triage' }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const client = createCrosdatClient({
+      baseUrl: 'https://api.crosdat.com/api/v1',
+      apiKey: 'ck_test_cds',
+      enableDpop: false,
+      maxRetries: 1,
+      fetchFn,
+    });
+
+    const ok = await client.invokeCdsHook('crosdat-paediatric-triage', { hook: 'patient-view', context: {} });
+    expect(attempts).toBe(2);
+    expect(ok.cards).toHaveLength(1);
+
+    const errClient = createCrosdatClient({
+      baseUrl: 'https://api.crosdat.com/api/v1',
+      apiKey: 'ck_test_cds',
+      enableDpop: false,
+      maxRetries: 0,
+      fetchFn: vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              error: { code: 'CDS_SERVICE_NOT_FOUND', message: 'Unknown CDS hook service.' },
+            }),
+            {
+              status: 404,
+              headers: { 'Content-Type': 'application/json', 'X-Request-ID': 'req-cds-404' },
+            },
+          ),
+      ),
+    });
+
+    await expect(
+      errClient.invokeCdsHook('missing-hook', { hook: 'patient-view', context: {} }),
+    ).rejects.toMatchObject({
+      status: 404,
+      code: 'CDS_SERVICE_NOT_FOUND',
+      message: 'Unknown CDS hook service.',
+      requestId: 'req-cds-404',
+    });
   });
 });

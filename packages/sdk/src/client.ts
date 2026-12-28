@@ -169,12 +169,21 @@ export class HttpClinicalTransport implements ClinicalTransport {
     return this.dpopKeyPromise;
   }
 
-  private async request<TResponse>(
+  private request<TResponse>(
     method: 'GET' | 'POST',
     path: string,
     body?: unknown,
   ): Promise<TResponse> {
     const url = `${this.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
+    return this.requestUrl<TResponse>(method, url, body, true);
+  }
+
+  private async requestUrl<TResponse>(
+    method: 'GET' | 'POST',
+    url: string,
+    body?: unknown,
+    unwrapData = true,
+  ): Promise<TResponse> {
     const bearer = this.sessionToken ?? this.apiKey;
 
     for (let attempt = 0; ; attempt += 1) {
@@ -216,7 +225,7 @@ export class HttpClinicalTransport implements ClinicalTransport {
 
       if (response.ok) {
         const raw = (await response.json()) as { data?: TResponse } | TResponse;
-        if (raw && typeof raw === 'object' && 'data' in raw && raw.data !== undefined) {
+        if (unwrapData && raw && typeof raw === 'object' && 'data' in raw && raw.data !== undefined) {
           return raw.data;
         }
         return raw as TResponse;
@@ -443,46 +452,13 @@ export class HttpClinicalTransport implements ClinicalTransport {
   }
 
   /** @inheritdoc */
-  public async invokeCdsHook(
+  public invokeCdsHook(
     serviceId: string,
     input: CdsHookRequestInput,
   ): Promise<CdsHookResponseResult> {
     const originRoot = this.baseUrl.replace(/\/api\/v1$/i, '').replace(/\/v1$/i, '');
     const url = `${originRoot}/cds-services/${encodeURIComponent(serviceId)}`;
-    const bearer = this.sessionToken ?? this.apiKey;
-    const headers: Record<string, string> = {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      'Accept-Language': this.locale,
-      'X-Request-ID': globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-cds`,
-    };
-    if (this.enableDpop) {
-      const keyMaterial = await this.getOrCreateDpopKeyMaterial();
-      if (bearer) headers.Authorization = `DPoP ${bearer}`;
-      headers.DPoP = await signDpopProof({
-        keyMaterial,
-        httpMethod: 'POST',
-        httpUrl: url,
-        accessToken: bearer,
-        nonce: this.dpopNonce,
-      });
-    } else if (bearer) {
-      headers.Authorization = `Bearer ${bearer}`;
-    }
-
-    const response = await this.fetchFn(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(input),
-    });
-    if (!response.ok) {
-      throw new CrosdatApiError({
-        status: response.status,
-        code: `HTTP_${response.status}`,
-        message: `CDS Hooks request failed with status ${response.status}`,
-      });
-    }
-    return (await response.json()) as CdsHookResponseResult;
+    return this.requestUrl<CdsHookResponseResult>('POST', url, input, false);
   }
 }
 
@@ -568,7 +544,12 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.askClinicalEvidence(input);
   }
 
-  /** Lists LMS growth standards bundled on the gateway, optionally filtered by standard keys. */
+  /**
+   * Lists LMS growth standards bundled on the gateway, optionally filtered by standard keys.
+   *
+   * @param keys - Optional subset of standard keys to retrieve.
+   * @returns Map of growth standard tables keyed by standard identifier.
+   */
   public listGrowthStandards(keys?: readonly string[]): Promise<GrowthStandardsMap> {
     if (!this.transport.listGrowthStandards) {
       throw new Error('Active transport does not implement listGrowthStandards()');
@@ -576,7 +557,11 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.listGrowthStandards(keys);
   }
 
-  /** Lists curated presenting complaints supported by interactive clerking embeds. */
+  /**
+   * Lists curated presenting complaints supported by interactive clerking embeds.
+   *
+   * @returns Array of curated presenting complaint summaries.
+   */
   public listClerkingComplaints(): Promise<ClerkingComplaintSummary[]> {
     if (!this.transport.listClerkingComplaints) {
       throw new Error('Active transport does not implement listClerkingComplaints()');
@@ -584,7 +569,11 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.listClerkingComplaints();
   }
 
-  /** Lists curated paediatric medications supported by dosing embeds. */
+  /**
+   * Lists curated paediatric medications supported by dosing embeds.
+   *
+   * @returns Array of dosing medication summaries and default routes.
+   */
   public listDosingMedications(): Promise<DosingMedicationSummary[]> {
     if (!this.transport.listDosingMedications) {
       throw new Error('Active transport does not implement listDosingMedications()');
@@ -592,7 +581,11 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.listDosingMedications();
   }
 
-  /** Lists curated clinical playbooks and guideline hints. */
+  /**
+   * Lists curated clinical playbooks and guideline hints.
+   *
+   * @returns Array of guideline catalog entries.
+   */
   public listGuidelineCatalog(): Promise<GuidelineCatalogEntry[]> {
     if (!this.transport.listGuidelineCatalog) {
       throw new Error('Active transport does not implement listGuidelineCatalog()');
@@ -600,7 +593,11 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.listGuidelineCatalog();
   }
 
-  /** Lists the tests whose results can be graded. */
+  /**
+   * Lists the laboratory and clinical tests whose results can be graded.
+   *
+   * @returns Array of gradable investigation summaries.
+   */
   public listInvestigations(): Promise<InvestigationSummary[]> {
     if (!this.transport.listInvestigations) {
       throw new Error('Active transport does not implement listInvestigations()');
@@ -608,7 +605,12 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.listInvestigations();
   }
 
-  /** Grades the values of one test for this patient. */
+  /**
+   * Grades the values of one test for the supplied de-identified patient context.
+   *
+   * @param input - Investigation key, measured values, and patient context.
+   * @returns Per-value grades, alerts, and citations.
+   */
   public evaluateInvestigation(
     input: InvestigationEvaluationInput,
   ): Promise<InvestigationEvaluationResult> {
@@ -618,7 +620,11 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.evaluateInvestigation(input);
   }
 
-  /** Returns the routine vaccine schedule. */
+  /**
+   * Returns the routine immunisation schedule used by vaccine schedule embeds.
+   *
+   * @returns Routine vaccine schedule entries and citations.
+   */
   public getImmunisationSchedule(): Promise<ImmunisationSchedule> {
     if (!this.transport.getImmunisationSchedule) {
       throw new Error('Active transport does not implement getImmunisationSchedule()');
@@ -626,7 +632,12 @@ export class CrosdatClient implements ClinicalTransport {
     return this.transport.getImmunisationSchedule();
   }
 
-  /** Submits PHI-free clinical feedback to `POST /v1/feedback`. */
+  /**
+   * Submits PHI-free clinical feedback to `POST /v1/feedback`.
+   *
+   * @param input - Validated PHI-free feedback payload.
+   * @returns Accepted feedback ticket reference and triage status.
+   */
   public submitFeedback(input: SubmitEmbedFeedbackInput): Promise<SubmitEmbedFeedbackResult> {
     if (!this.transport.submitFeedback) {
       throw new Error('Active transport does not implement submitFeedback()');

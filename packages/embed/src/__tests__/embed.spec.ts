@@ -419,7 +419,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     el.setAttribute('ai', JSON.stringify({ mode: 'disabled' }));
 
     document.body.appendChild(el);
-    expect(errors.some((e) => e.code === 'INVALID_JSON_ATTRIBUTE')).toBe(true);
+    expect(errors.filter((e) => e.code === 'INVALID_JSON_ATTRIBUTE')).toHaveLength(1);
 
     const iframe = el.querySelector('iframe');
     expect(iframe).not.toBeNull();
@@ -459,6 +459,44 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
       'https://embed.crosdat.com',
     );
 
+    postSpy.mockClear();
+    el.setAttribute('patient-context', JSON.stringify({ ageDays: 700, sex: 'MALE', weightKg: 14 }));
+    el.setAttribute('facility-overrides', JSON.stringify({ facilityId: 'fac-attr' }));
+    expect(postSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'UPDATE_CONTEXT' }),
+      'https://embed.crosdat.com',
+    );
+    expect(postSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'UPDATE_FACILITY_OVERRIDES' }),
+      'https://embed.crosdat.com',
+    );
+
+    const prevIframe = el.querySelector('iframe');
+    el.ai = { mode: 'crosdat-cloud' };
+    expect(el.querySelector('iframe')).not.toBe(prevIframe);
+
+    const preMountEl = document.createElement('crosdat-clinical-embed') as HTMLElement & {
+      patientContext?: Record<string, unknown>;
+      facilityOverrides?: Record<string, unknown>;
+      ai?: Record<string, unknown>;
+    };
+    preMountEl.patientContext = { ageDays: 90, sex: 'FEMALE', weightKg: 5.4 };
+    preMountEl.facilityOverrides = { facilityId: 'fac-pre' };
+    preMountEl.ai = { mode: 'disabled' };
+    preMountEl.setAttribute('embed-base-url', 'https://embed.crosdat.com');
+    preMountEl.setAttribute('module', EmbedModuleKind.CAREGIVER_RETURN_SHEET);
+    preMountEl.setAttribute('session-token', 'tok_cg_pre');
+    document.body.appendChild(preMountEl);
+    const preIframe = preMountEl.querySelector('iframe');
+    expect(preIframe).not.toBeNull();
+    const preHash = preIframe!.src.slice(preIframe!.src.indexOf('#crosdat='));
+    window.history.replaceState(null, '', `/embed/caregiver-return-sheet${preHash}`);
+    const preDecoded = consumeBootstrapFragment(window);
+    expect(preDecoded?.patientContext).toEqual({ ageDays: 90, sex: 'FEMALE', weightKg: 5.4 });
+    expect(preDecoded?.facilityOverrides).toEqual({ facilityId: 'fac-pre' });
+    expect(preDecoded?.ai).toEqual({ mode: 'disabled' });
+
     el.remove();
+    preMountEl.remove();
   });
 });

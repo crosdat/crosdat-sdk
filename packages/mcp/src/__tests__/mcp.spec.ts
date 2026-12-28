@@ -352,7 +352,14 @@ describe('@crosdat/mcp clinical knowledge server and composition', () => {
   });
 
   it('serves MCP resources/list, resources/read, prompts/list, and prompts/get with error guards', async () => {
-    const server = createClinicalKnowledgeMcpServer({ transport: createStubTransport() });
+    const server = createClinicalKnowledgeMcpServer({
+      transport: {
+        ...createStubTransport(),
+        listClerkingComplaints: vi.fn(async () => []),
+        listDosingMedications: vi.fn(async () => []),
+        listGuidelineCatalog: vi.fn(async () => []),
+      },
+    });
 
     const initReply = await server.handleJsonRpc({
       jsonrpc: '2.0',
@@ -440,5 +447,183 @@ describe('@crosdat/mcp clinical knowledge server and composition', () => {
       params: { name: 'missing_prompt' },
     });
     expect(promptMissing?.error?.code).toBe(-32602);
+
+    for (const uri of resourceUris) {
+      const reply = await server.handleJsonRpc({
+        jsonrpc: '2.0',
+        id: `res-${uri}`,
+        method: 'resources/read',
+        params: { uri },
+      });
+      expect(reply?.error).toBeUndefined();
+      expect((reply?.result as { contents: Array<{ uri: string }> }).contents[0]?.uri).toBe(uri);
+    }
+
+    const promptArgs: Record<string, Record<string, string>> = {
+      paediatric_triage_workflow: { complaints: 'fever', ageDays: '365', weightKg: '10' },
+      safe_dose_and_check: { medicationKey: 'amoxicillin', weightKg: '10', ageDays: '365' },
+      evidence_grounded_brief: { question: 'severe malaria artesunate' },
+      neonatal_tpn_review: { weightKg: '1.2', dayOfLife: '2' },
+      obstetric_labour_check: { gestationalAgeWeeks: '39' },
+    };
+    for (const name of promptNames) {
+      const reply = await server.handleJsonRpc({
+        jsonrpc: '2.0',
+        id: `prompt-${name}`,
+        method: 'prompts/get',
+        params: { name, arguments: promptArgs[name] ?? {} },
+      });
+      expect(reply?.error).toBeUndefined();
+      expect((reply?.result as { messages: unknown[] }).messages.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('executes tools/list and all 14 expanded clinical parity, discovery, and intelligence tools via tools/call', async () => {
+    const transport: ClinicalTransport = {
+      ...createStubTransport(),
+      listClerkingComplaints: vi.fn(async () => []),
+      listDosingMedications: vi.fn(async () => []),
+      listInvestigations: vi.fn(async () => []),
+      listGuidelineCatalog: vi.fn(async () => []),
+      evaluateBloodCompatibility: vi.fn(async () => ({
+        verdict: 'COMPATIBLE' as const,
+        emergencyReleasable: false,
+        crossmatchRequired: true,
+        alerts: [],
+        citations: [],
+      })),
+      evaluateInvestigation: vi.fn(async () => ({
+        investigationKey: 'FBC',
+        title: 'Full Blood Count',
+        results: [],
+        alerts: [],
+        citations: [],
+      })),
+      getImmunisationSchedule: vi.fn(async () => ({
+        entries: [],
+        citations: [],
+      })),
+      evaluateEarlyWarning: vi.fn(async () => ({
+        scale: 'PEWS' as const,
+        score: 2,
+        componentBreakdown: { respiratoryRate: 1 },
+        riskTier: 'LOW_MEDIUM' as const,
+        escalationGuidance: 'Repeat observations.',
+        alerts: [],
+        contentVersion: '2026.12',
+        citations: [],
+      })),
+      evaluateLabourCareGuide: vi.fn(async () => ({
+        alerts: [],
+        formattedLabels: [],
+        urgentFlags: [],
+        dilationStallDetected: false,
+        summary: {},
+        contentVersion: '2026.12',
+        citations: [],
+      })),
+      checkPrescribingSafety: vi.fn(async () => ({
+        safeToProceed: true,
+        alerts: [],
+        appliedFacilityOverrides: [],
+        contentVersion: '2026.12',
+        citations: [],
+      })),
+      validateTerminologyCode: vi.fn(async () => ({
+        system: 'snomed' as const,
+        code: '386661006',
+        normalizedCode: '386661006',
+        licensedForExport: true,
+        validSyntax: true,
+        inActiveBundle: true,
+        snomedAttributionRequired: true,
+        contentVersion: '2026.12',
+      })),
+      normalizeClinicalTerm: vi.fn(async () => ({
+        query: 'PCM',
+        candidates: [],
+        confidence: 0.9,
+        requiresHumanReview: false,
+        contentVersion: '2026.12',
+      })),
+      generateCaregiverReturnSheet: vi.fn(async () => ({
+        playbookSlug: 'paediatric-pneumonia',
+        conditionTitle: 'Paediatric Pneumonia',
+        ageGroup: 'CHILD' as const,
+        requestedLanguage: 'en' as const,
+        resolvedLanguage: 'en' as const,
+        translationStatus: 'CLINICALLY_REVIEWED_SOURCE' as const,
+        sections: [],
+        followUpSummary: 'Return in 2 days.',
+        immunisationCheckRequired: false,
+        html: '<article></article>',
+        markdown: '# Return Sheet',
+        sourceCitations: [],
+        contentVersion: '2026.12',
+        governanceDisclaimer: 'Clinician review required.',
+      })),
+    };
+    const server = createClinicalKnowledgeMcpServer({ transport });
+
+    const listReply = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 30,
+      method: 'tools/list',
+      params: {},
+    });
+    const toolNames = ((listReply?.result as { tools: Array<{ name: string }> }).tools).map((t) => t.name);
+    expect(toolNames).toHaveLength(21);
+
+    const calls: Array<{ name: string; args: Record<string, unknown> }> = [
+      {
+        name: ClinicalMcpToolName.EVALUATE_BLOOD_COMPATIBILITY,
+        args: { component: 'RED_CELLS', donorGroup: 'O_NEGATIVE', recipientGroup: 'A_POSITIVE' },
+      },
+      {
+        name: ClinicalMcpToolName.EVALUATE_INVESTIGATION,
+        args: { investigationKey: 'FBC', values: { hb: 11 }, patient: { ageDays: 365 } },
+      },
+      { name: ClinicalMcpToolName.GET_IMMUNISATION_SCHEDULE, args: {} },
+      { name: ClinicalMcpToolName.EVALUATE_EARLY_WARNING, args: { scale: 'PEWS', vitals: { respiratoryRate: 28 } } },
+      { name: ClinicalMcpToolName.EVALUATE_LABOUR_CARE_GUIDE, args: { observations: [] } },
+      { name: ClinicalMcpToolName.LIST_CALCULATORS, args: {} },
+      { name: ClinicalMcpToolName.LIST_CLERKING_COMPLAINTS, args: {} },
+      { name: ClinicalMcpToolName.LIST_DOSING_MEDICATIONS, args: {} },
+      { name: ClinicalMcpToolName.LIST_INVESTIGATIONS, args: {} },
+      { name: ClinicalMcpToolName.LIST_GUIDELINE_CATALOG, args: {} },
+      { name: ClinicalMcpToolName.CHECK_PRESCRIBING_SAFETY, args: { orders: [], patient: {} } },
+      {
+        name: ClinicalMcpToolName.VALIDATE_TERMINOLOGY_CODE,
+        args: { system: 'awareCategory', code: 'ACCESS' },
+      },
+      { name: ClinicalMcpToolName.NORMALIZE_CLINICAL_TERM, args: { term: 'PCM' } },
+      {
+        name: ClinicalMcpToolName.GENERATE_CAREGIVER_RETURN_SHEET,
+        args: { conditionKey: 'paediatric-pneumonia', language: 'en' },
+      },
+    ];
+
+    for (const [idx, call] of calls.entries()) {
+      const reply = await server.handleJsonRpc({
+        jsonrpc: '2.0',
+        id: 100 + idx,
+        method: 'tools/call',
+        params: { name: call.name, arguments: call.args },
+      });
+      expect(reply?.error).toBeUndefined();
+      expect((reply?.result as { isError?: boolean }).isError).not.toBe(true);
+    }
+    expect(transport.generateCaregiverReturnSheet).toHaveBeenCalledWith({
+      conditionKey: 'paediatric-pneumonia',
+      language: 'en',
+    });
+
+    const missingKeyReply = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 200,
+      method: 'tools/call',
+      params: { name: ClinicalMcpToolName.GENERATE_CAREGIVER_RETURN_SHEET, arguments: {} },
+    });
+    expect((missingKeyReply?.result as { isError?: boolean }).isError).toBe(true);
   });
 });
