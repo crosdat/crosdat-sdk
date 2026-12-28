@@ -110,7 +110,7 @@ function createStubTransport(includeEvidence = true): ClinicalTransport {
 }
 
 describe('@crosdat/mcp clinical knowledge server and composition', () => {
-  it('registers all 7 clinical knowledge tools and supports .registerTool(...) composition', async () => {
+  it('registers all 21 clinical knowledge tools and supports .registerTool(...) composition', async () => {
     const transport = createStubTransport();
     const server = createClinicalKnowledgeMcpServer({ transport });
 
@@ -123,6 +123,20 @@ describe('@crosdat/mcp clinical knowledge server and composition', () => {
       ClinicalMcpToolName.CALCULATE_NEONATAL_TPN,
       ClinicalMcpToolName.COMPUTE_GROWTH_ZSCORE,
       ClinicalMcpToolName.RUN_CLINICAL_CALCULATOR,
+      ClinicalMcpToolName.EVALUATE_BLOOD_COMPATIBILITY,
+      ClinicalMcpToolName.EVALUATE_INVESTIGATION,
+      ClinicalMcpToolName.GET_IMMUNISATION_SCHEDULE,
+      ClinicalMcpToolName.EVALUATE_EARLY_WARNING,
+      ClinicalMcpToolName.EVALUATE_LABOUR_CARE_GUIDE,
+      ClinicalMcpToolName.LIST_CALCULATORS,
+      ClinicalMcpToolName.LIST_CLERKING_COMPLAINTS,
+      ClinicalMcpToolName.LIST_DOSING_MEDICATIONS,
+      ClinicalMcpToolName.LIST_INVESTIGATIONS,
+      ClinicalMcpToolName.LIST_GUIDELINE_CATALOG,
+      ClinicalMcpToolName.CHECK_PRESCRIBING_SAFETY,
+      ClinicalMcpToolName.VALIDATE_TERMINOLOGY_CODE,
+      ClinicalMcpToolName.NORMALIZE_CLINICAL_TERM,
+      ClinicalMcpToolName.GENERATE_CAREGIVER_RETURN_SHEET,
     ]);
 
     server.registerTool({
@@ -134,7 +148,7 @@ describe('@crosdat/mcp clinical knowledge server and composition', () => {
       }),
     });
 
-    expect(server.listTools()).toHaveLength(8);
+    expect(server.listTools()).toHaveLength(22);
     expect(() =>
       server.registerTool({
         name: 'custom_domain_tool',

@@ -25,4 +25,19 @@ export {
   type McpProtocolVersion,
 } from './server.js';
 
+export {
+  ClinicalMcpResourceUri,
+  buildReferenceClinicalMcpResources,
+  type McpResourceContent,
+  type McpResourceDefinition,
+} from './resources.js';
+
+export {
+  ClinicalMcpPromptName,
+  buildReferenceClinicalMcpPrompts,
+  type McpPromptArgument,
+  type McpPromptDefinition,
+  type McpPromptMessage,
+} from './prompts.js';
+
 export { startCliMcpServer } from './cli.js';

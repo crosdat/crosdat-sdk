@@ -1,13 +1,21 @@
 import type {
   AskClinicalEvidenceInput,
+  BloodCompatibilityEvaluationInput,
   CalculatorEvaluationInput,
+  CaregiverReturnSheetInput,
   ClinicalTransport,
   DoseEvaluationInput,
+  EarlyWarningEvaluationInput,
   EvaluateDifferentialsInput,
   FacilityClinicalOverridesInput,
   GrowthEvaluationInput,
   GuidelineSearchInput,
+  InvestigationEvaluationInput,
+  LabourCareGuideEvaluationInput,
   NeonatalTpnEvaluationInput,
+  PrescribingSafetyCheckInput,
+  TerminologyNormalizeInput,
+  TerminologyValidateCodeInput,
 } from '@crosdat/sdk';
 
 /**
@@ -21,6 +29,20 @@ export const ClinicalMcpToolName = {
   CALCULATE_NEONATAL_TPN: 'calculate_neonatal_tpn',
   COMPUTE_GROWTH_ZSCORE: 'compute_growth_zscore',
   RUN_CLINICAL_CALCULATOR: 'run_clinical_calculator',
+  EVALUATE_BLOOD_COMPATIBILITY: 'evaluate_blood_compatibility',
+  EVALUATE_INVESTIGATION: 'evaluate_investigation',
+  GET_IMMUNISATION_SCHEDULE: 'get_immunisation_schedule',
+  EVALUATE_EARLY_WARNING: 'evaluate_early_warning',
+  EVALUATE_LABOUR_CARE_GUIDE: 'evaluate_labour_care_guide',
+  LIST_CALCULATORS: 'list_calculators',
+  LIST_CLERKING_COMPLAINTS: 'list_clerking_complaints',
+  LIST_DOSING_MEDICATIONS: 'list_dosing_medications',
+  LIST_INVESTIGATIONS: 'list_investigations',
+  LIST_GUIDELINE_CATALOG: 'list_guideline_catalog',
+  CHECK_PRESCRIBING_SAFETY: 'check_prescribing_safety',
+  VALIDATE_TERMINOLOGY_CODE: 'validate_terminology_code',
+  NORMALIZE_CLINICAL_TERM: 'normalize_clinical_term',
+  GENERATE_CAREGIVER_RETURN_SHEET: 'generate_caregiver_return_sheet',
 } as const;
 export type ClinicalMcpToolName =
   (typeof ClinicalMcpToolName)[keyof typeof ClinicalMcpToolName];
@@ -118,12 +140,12 @@ function toStructuredToolResult(value: unknown): McpCallToolResult {
 }
 
 /**
- * Builds the 7 stateless reference clinical knowledge MCP tool definitions
- * backed by any {@link ClinicalTransport}.
+ * Builds the 21 stateless reference clinical knowledge, discovery, and safety
+ * MCP tool definitions backed by any {@link ClinicalTransport}.
  *
  * @param transport - Underlying HTTP + DPoP or custom `ClinicalTransport`.
  * @param defaultOverrides - Optional facility clinical overrides injected by default.
- * @returns Array of 7 deterministic clinical MCP tool definitions.
+ * @returns Array of 21 deterministic clinical MCP tool definitions.
  */
 export function buildReferenceClinicalMcpTools(
   transport: ClinicalTransport,
@@ -424,6 +446,297 @@ export function buildReferenceClinicalMcpTools(
         const input = raw as unknown as CalculatorEvaluationInput;
         const res = await transport.evaluateCalculator(input);
         return toStructuredToolResult(res);
+      },
+    },
+    {
+      name: ClinicalMcpToolName.EVALUATE_BLOOD_COMPATIBILITY,
+      description:
+        'Evaluates ABO/RhD blood component compatibility, including maternal-neonatal dual-group checks for infants under 4 months.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          component: {
+            type: 'string',
+            enum: ['RED_CELLS', 'WHOLE_BLOOD', 'PLASMA', 'PLATELETS', 'CRYOPRECIPITATE'],
+          },
+          donorGroup: { type: 'string' },
+          recipientGroup: { type: ['string', 'null'] },
+          motherGroup: { type: ['string', 'null'] },
+        },
+        required: ['component', 'donorGroup', 'recipientGroup'],
+      },
+      handler: async (raw) => {
+        if (!transport.evaluateBloodCompatibility) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'evaluate_blood_compatibility is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult(
+          await transport.evaluateBloodCompatibility(raw as unknown as BloodCompatibilityEvaluationInput),
+        );
+      },
+    },
+    {
+      name: ClinicalMcpToolName.EVALUATE_INVESTIGATION,
+      description:
+        'Grades laboratory investigation values against age-, sex-, and pregnancy-specific reference ranges.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          investigationKey: { type: 'string', description: 'Canonical investigation key.' },
+          values: { type: 'object', description: 'Numeric lab values keyed by field.' },
+          patient: { type: 'object', description: 'De-identified ageDays, sex, and pregnancyContext.' },
+        },
+        required: ['investigationKey', 'values', 'patient'],
+      },
+      handler: async (raw) => {
+        if (!transport.evaluateInvestigation) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'evaluate_investigation is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult(
+          await transport.evaluateInvestigation(raw as unknown as InvestigationEvaluationInput),
+        );
+      },
+    },
+    {
+      name: ClinicalMcpToolName.GET_IMMUNISATION_SCHEDULE,
+      description: 'Returns the routine immunisation schedule with recommended and overdue age thresholds.',
+      inputSchema: { type: 'object', properties: {} },
+      handler: async () => {
+        if (!transport.getImmunisationSchedule) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'get_immunisation_schedule is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult(await transport.getImmunisationSchedule());
+      },
+    },
+    {
+      name: ClinicalMcpToolName.EVALUATE_EARLY_WARNING,
+      description:
+        'Evaluates PEWS, NEWS2, or MEOWS early-warning deterioration scores, risk tiers, and escalation guidance.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          scale: { type: 'string', enum: ['PEWS', 'NEWS2', 'MEOWS'] },
+          ageDays: { type: 'number', minimum: 0 },
+          pregnancyContext: { type: 'string' },
+          vitals: { type: 'object', description: 'Measured vital signs reading.' },
+        },
+        required: ['vitals'],
+      },
+      handler: async (raw) => {
+        if (!transport.evaluateEarlyWarning) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'evaluate_early_warning is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult(
+          await transport.evaluateEarlyWarning(raw as unknown as EarlyWarningEvaluationInput),
+        );
+      },
+    },
+    {
+      name: ClinicalMcpToolName.EVALUATE_LABOUR_CARE_GUIDE,
+      description:
+        'Evaluates WHO Labour Care Guide alerts, dilation stall thresholds, and early postpartum haemorrhage risk.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          observations: { type: 'array', items: { type: 'object' } },
+          estimatedBloodLossMl: { type: 'number', minimum: 0 },
+          deliveryMode: { type: 'string', enum: ['VAGINAL', 'CAESAREAN'] },
+          birthAt: { type: 'string' },
+        },
+        required: ['observations'],
+      },
+      handler: async (raw) => {
+        if (!transport.evaluateLabourCareGuide) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'evaluate_labour_care_guide is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult(
+          await transport.evaluateLabourCareGuide(raw as unknown as LabourCareGuideEvaluationInput),
+        );
+      },
+    },
+    {
+      name: ClinicalMcpToolName.LIST_CALCULATORS,
+      description: 'Lists available bedside clinical calculators and their required input fields so you never guess slugs.',
+      inputSchema: { type: 'object', properties: {} },
+      handler: async () => toStructuredToolResult({ calculators: await transport.listCalculators() }),
+    },
+    {
+      name: ClinicalMcpToolName.LIST_CLERKING_COMPLAINTS,
+      description: 'Lists curated presenting complaints and structured key questions for clerking evaluations.',
+      inputSchema: { type: 'object', properties: {} },
+      handler: async () => {
+        if (!transport.listClerkingComplaints) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'list_clerking_complaints is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult({ complaints: await transport.listClerkingComplaints() });
+      },
+    },
+    {
+      name: ClinicalMcpToolName.LIST_DOSING_MEDICATIONS,
+      description: 'Lists curated paediatric and neonatal medications supported by dosing and safety endpoints.',
+      inputSchema: { type: 'object', properties: {} },
+      handler: async () => {
+        if (!transport.listDosingMedications) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'list_dosing_medications is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult({ medications: await transport.listDosingMedications() });
+      },
+    },
+    {
+      name: ClinicalMcpToolName.LIST_INVESTIGATIONS,
+      description: 'Lists laboratory tests and gradable field keys supported by evaluate_investigation.',
+      inputSchema: { type: 'object', properties: {} },
+      handler: async () => {
+        if (!transport.listInvestigations) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'list_investigations is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult({ investigations: await transport.listInvestigations() });
+      },
+    },
+    {
+      name: ClinicalMcpToolName.LIST_GUIDELINE_CATALOG,
+      description: 'Lists curated clinical playbooks and guideline hints available for lookup and return sheets.',
+      inputSchema: { type: 'object', properties: {} },
+      handler: async () => {
+        if (!transport.listGuidelineCatalog) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'list_guideline_catalog is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult({ guidelines: await transport.listGuidelineCatalog() });
+      },
+    },
+    {
+      name: ClinicalMcpToolName.CHECK_PRESCRIBING_SAFETY,
+      description:
+        'Checks proposed medication orders for max-dose ceilings, allergy matches and cross-reactivity, pregnancy safety, renal adjustments, route mismatches, duplicates, and interactions. Never send patient identifiers.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          orders: { type: 'array', items: { type: 'object' } },
+          patient: { type: 'object', description: 'De-identified biometrics (ageDays, weightKg, gestationalAgeWeeks, isPregnant, egfrMlMin).' },
+          allergyDrugKeys: { type: 'array', items: { type: 'string' } },
+          allergyClasses: { type: 'array', items: { type: 'string' } },
+          activeMedicationKeys: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['orders', 'patient'],
+      },
+      handler: async (raw) => {
+        if (!transport.checkPrescribingSafety) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'check_prescribing_safety is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        const input = raw as unknown as PrescribingSafetyCheckInput;
+        return toStructuredToolResult(
+          await transport.checkPrescribingSafety({
+            ...input,
+            facilityOverrides: input.facilityOverrides ?? defaultOverrides,
+          }),
+        );
+      },
+    },
+    {
+      name: ClinicalMcpToolName.VALIDATE_TERMINOLOGY_CODE,
+      description:
+        'Deterministically validates SNOMED CT (Verhoeff D5), LOINC (Mod-10), ICD-11, and RxNorm syntax plus active compiled bundle membership respecting export licence gates.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          system: { type: 'string', enum: ['snomed', 'loinc', 'icd11', 'rxnorm', 'icd10', 'atc'] },
+          code: { type: 'string' },
+        },
+        required: ['system', 'code'],
+      },
+      handler: async (raw) => {
+        if (!transport.validateTerminologyCode) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'validate_terminology_code is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult(
+          await transport.validateTerminologyCode(raw as unknown as TerminologyValidateCodeInput),
+        );
+      },
+    },
+    {
+      name: ClinicalMcpToolName.NORMALIZE_CLINICAL_TERM,
+      description:
+        'Normalizes local free-text clinical labels (such as "Serum K+", "PCV", "FBC", or "PCM") into ontology-verified standard codes with confidence and human-review flag.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          term: { type: 'string' },
+          domain: { type: 'string', enum: ['ALL', 'LAB', 'SYMPTOM', 'DRUG', 'DIAGNOSIS'] },
+          limit: { type: 'number', minimum: 1, maximum: 20 },
+        },
+        required: ['term'],
+      },
+      handler: async (raw) => {
+        if (!transport.normalizeClinicalTerm) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'normalize_clinical_term is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult(
+          await transport.normalizeClinicalTerm(raw as unknown as TerminologyNormalizeInput),
+        );
+      },
+    },
+    {
+      name: ClinicalMcpToolName.GENERATE_CAREGIVER_RETURN_SHEET,
+      description:
+        'Generates a deterministic guideline-anchored caregiver discharge urgent-return sheet from compiled playbook criteria with source citations and clinician-review disclaimer.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          playbookSlug: { type: 'string' },
+          ageGroup: {
+            type: 'string',
+            enum: ['NEONATE', 'INFANT', 'CHILD', 'ADOLESCENT', 'MATERNAL', 'ADULT'],
+          },
+          language: { type: 'string', enum: ['en', 'pcm', 'ha', 'yo', 'ig', 'fr'] },
+          facilityDisplayFooter: { type: 'string' },
+        },
+        required: ['playbookSlug'],
+      },
+      handler: async (raw) => {
+        if (!transport.generateCaregiverReturnSheet) {
+          return {
+            isError: true,
+            content: [{ type: 'text', text: 'generate_caregiver_return_sheet is not supported by the active ClinicalTransport.' }],
+          };
+        }
+        return toStructuredToolResult(
+          await transport.generateCaregiverReturnSheet(raw as unknown as CaregiverReturnSheetInput),
+        );
       },
     },
   ];

@@ -1,6 +1,16 @@
 import type { ClinicalTransport, FacilityClinicalOverridesInput } from '@crosdat/sdk';
 import { createInterface } from 'node:readline';
 import {
+  buildReferenceClinicalMcpPrompts,
+  type McpPromptDefinition,
+  type McpPromptMessage,
+} from './prompts.js';
+import {
+  buildReferenceClinicalMcpResources,
+  type McpResourceContent,
+  type McpResourceDefinition,
+} from './resources.js';
+import {
   buildReferenceClinicalMcpTools,
   type McpCallToolResult,
   type McpJsonSchema,
@@ -97,6 +107,10 @@ export interface ClinicalKnowledgeMcpServerOptions {
   facilityOverrides?: FacilityClinicalOverridesInput;
   /** Optional additional domain tools composed onto the base server. */
   additionalTools?: McpToolDefinition[];
+  /** Optional additional MCP resources composed onto the base server. */
+  additionalResources?: McpResourceDefinition[];
+  /** Optional additional MCP prompt templates composed onto the base server. */
+  additionalPrompts?: McpPromptDefinition[];
   /** Optional hook receiving extracted W3C `traceparent` context per JSON-RPC call. */
   onTraceContext?: (context: McpInvocationContext & { method: string; toolName?: string }) => void;
 }
@@ -158,21 +172,24 @@ function readHeader(
 }
 
 /**
- * Extensible Model Context Protocol (MCP) server exposing the 7 stateless
- * crosdat reference clinical knowledge tools and allowing downstream hosts to
- * compose additional domain tools via {@link registerTool}.
+ * Extensible Model Context Protocol (MCP) server exposing stateless crosdat
+ * reference clinical knowledge tools, read-only catalog resources, and
+ * safety-guarded workflow prompts, allowing hosts to compose extensions.
  */
 export class ClinicalKnowledgeMcpServer {
   private readonly tools = new Map<string, McpToolDefinition>();
+  private readonly resources = new Map<string, McpResourceDefinition>();
+  private readonly prompts = new Map<string, McpPromptDefinition>();
   public readonly serverName: string;
   public readonly serverVersion: string;
   private readonly onTraceContext?: ClinicalKnowledgeMcpServerOptions['onTraceContext'];
 
   /**
-   * Constructs a `ClinicalKnowledgeMcpServer` pre-loaded with the 7 reference
-   * clinical tools and any optional `additionalTools`.
+   * Constructs a `ClinicalKnowledgeMcpServer` pre-loaded with the reference
+   * clinical tools, read-only catalog resources, clinical workflow prompts,
+   * and any optional extensions.
    *
-   * @param options - Transport, server metadata, facility overrides, and extra tools.
+   * @param options - Transport, server metadata, facility overrides, and extra tools/resources/prompts.
    */
   constructor(options: ClinicalKnowledgeMcpServerOptions) {
     this.serverName = options.serverName ?? 'crosdat-clinical-mcp';
@@ -191,6 +208,125 @@ export class ClinicalKnowledgeMcpServer {
         this.registerTool(extra);
       }
     }
+
+    for (const resource of buildReferenceClinicalMcpResources(options.transport)) {
+      this.registerResource(resource);
+    }
+
+    if (options.additionalResources) {
+      for (const extra of options.additionalResources) {
+        this.registerResource(extra);
+      }
+    }
+
+    for (const prompt of buildReferenceClinicalMcpPrompts()) {
+      this.registerPrompt(prompt);
+    }
+
+    if (options.additionalPrompts) {
+      for (const extra of options.additionalPrompts) {
+        this.registerPrompt(extra);
+      }
+    }
+  }
+
+  /**
+   * Registers an additional MCP resource on this server instance.
+   *
+   * @param definition - Resource URI, metadata, and async reader.
+   * @returns `this` for fluent chaining.
+   */
+  public registerResource(definition: McpResourceDefinition): this {
+    if (this.resources.has(definition.uri)) {
+      throw new Error(`Duplicate MCP resource registration: ${definition.uri}`);
+    }
+    this.resources.set(definition.uri, definition);
+    return this;
+  }
+
+  /**
+   * Lists all registered resource descriptors in MCP `resources/list` wire format.
+   *
+   * @returns Array of resource descriptors (`uri`, `name`, `description`, `mimeType`).
+   */
+  public listResources(): Array<{
+    uri: string;
+    name: string;
+    description: string;
+    mimeType: string;
+  }> {
+    return Array.from(this.resources.values()).map((r) => ({
+      uri: r.uri,
+      name: r.name,
+      description: r.description,
+      mimeType: r.mimeType,
+    }));
+  }
+
+  /**
+   * Reads a registered read-only MCP resource by URI.
+   *
+   * @param uri - Registered resource URI.
+   * @returns Resource content envelope.
+   */
+  public async readResource(uri: string): Promise<McpResourceContent> {
+    const resource = this.resources.get(uri);
+    if (!resource) {
+      throw new Error(`Unknown MCP resource: ${uri}`);
+    }
+    return resource.read();
+  }
+
+  /**
+   * Registers an additional MCP prompt template on this server instance.
+   *
+   * @param definition - Prompt name, description, arguments, and message builder.
+   * @returns `this` for fluent chaining.
+   */
+  public registerPrompt(definition: McpPromptDefinition): this {
+    if (this.prompts.has(definition.name)) {
+      throw new Error(`Duplicate MCP prompt registration: ${definition.name}`);
+    }
+    this.prompts.set(definition.name, definition);
+    return this;
+  }
+
+  /**
+   * Lists all registered prompt templates in MCP `prompts/list` wire format.
+   *
+   * @returns Array of prompt metadata objects.
+   */
+  public listPrompts(): Array<{
+    name: string;
+    description: string;
+    arguments: McpPromptDefinition['arguments'];
+  }> {
+    return Array.from(this.prompts.values()).map((p) => ({
+      name: p.name,
+      description: p.description,
+      arguments: p.arguments,
+    }));
+  }
+
+  /**
+   * Renders a registered MCP prompt template by name with optional arguments.
+   *
+   * @param name - Registered prompt identifier.
+   * @param args - String map of prompt arguments.
+   * @returns Rendered prompt description and message list.
+   */
+  public getPrompt(
+    name: string,
+    args: Record<string, string> = {},
+  ): { description: string; messages: McpPromptMessage[] } {
+    const prompt = this.prompts.get(name);
+    if (!prompt) {
+      throw new Error(`Unknown MCP prompt: ${name}`);
+    }
+    return {
+      description: prompt.description,
+      messages: prompt.buildMessages(args),
+    };
   }
 
   /**
@@ -297,6 +433,8 @@ export class ClinicalKnowledgeMcpServer {
               protocolVersion: negotiatedVersion,
               capabilities: {
                 tools: { listChanged: false },
+                resources: { subscribe: false, listChanged: false },
+                prompts: { listChanged: false },
               },
               serverInfo: {
                 name: this.serverName,
@@ -344,6 +482,76 @@ export class ClinicalKnowledgeMcpServer {
             jsonrpc: '2.0',
             id: request.id,
             result,
+          };
+        }
+
+        case 'resources/list':
+          return {
+            jsonrpc: '2.0',
+            id: request.id,
+            result: {
+              resources: this.listResources(),
+            },
+          };
+
+        case 'resources/read': {
+          const uri = typeof request.params?.uri === 'string' ? request.params.uri : '';
+          if (!uri || !this.resources.has(uri)) {
+            return {
+              jsonrpc: '2.0',
+              id: request.id,
+              error: {
+                code: -32602,
+                message: uri ? `Unknown MCP resource URI: ${uri}` : 'Invalid params: `uri` is required for resources/read.',
+              },
+            };
+          }
+          const content = await this.readResource(uri);
+          return {
+            jsonrpc: '2.0',
+            id: request.id,
+            result: { contents: [content] },
+          };
+        }
+
+        case 'prompts/list':
+          return {
+            jsonrpc: '2.0',
+            id: request.id,
+            result: {
+              prompts: this.listPrompts(),
+            },
+          };
+
+        case 'prompts/get': {
+          const promptName =
+            typeof request.params?.name === 'string' ? request.params.name : '';
+          if (!promptName || !this.prompts.has(promptName)) {
+            return {
+              jsonrpc: '2.0',
+              id: request.id,
+              error: {
+                code: -32602,
+                message: promptName
+                  ? `Unknown MCP prompt: ${promptName}`
+                  : 'Invalid params: `name` is required for prompts/get.',
+              },
+            };
+          }
+          const rawArgs =
+            request.params?.arguments && typeof request.params.arguments === 'object'
+              ? (request.params.arguments as Record<string, unknown>)
+              : {};
+          const stringArgs: Record<string, string> = {};
+          for (const [k, v] of Object.entries(rawArgs)) {
+            if (typeof v === 'string') stringArgs[k] = v;
+            else if (v !== undefined && v !== null) stringArgs[k] = String(v);
+          }
+          const rendered = this.getPrompt(promptName, stringArgs);
+          return {
+            jsonrpc: '2.0',
+            id: request.id,
+            result: rendered,
           };
         }
 
