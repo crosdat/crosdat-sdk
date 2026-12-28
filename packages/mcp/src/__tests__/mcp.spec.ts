@@ -350,4 +350,95 @@ describe('@crosdat/mcp clinical knowledge server and composition', () => {
     });
     expect(unsupported.status).toBe(400);
   });
+
+  it('serves MCP resources/list, resources/read, prompts/list, and prompts/get with error guards', async () => {
+    const server = createClinicalKnowledgeMcpServer({ transport: createStubTransport() });
+
+    const initReply = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 20,
+      method: 'initialize',
+      params: {},
+    });
+    expect(initReply?.result).toMatchObject({
+      capabilities: {
+        tools: { listChanged: false },
+        resources: { subscribe: false, listChanged: false },
+        prompts: { listChanged: false },
+      },
+    });
+
+    const resourcesReply = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 21,
+      method: 'resources/list',
+      params: {},
+    });
+    const resourceUris = (
+      (resourcesReply?.result as { resources: Array<{ uri: string }> }).resources
+    ).map((r) => r.uri);
+    expect(resourceUris).toEqual([
+      'crosdat://catalog/calculators',
+      'crosdat://catalog/complaints',
+      'crosdat://catalog/medications',
+      'crosdat://catalog/guidelines',
+    ]);
+
+    const readCalc = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 22,
+      method: 'resources/read',
+      params: { uri: 'crosdat://catalog/calculators' },
+    });
+    expect((readCalc?.result as { contents: Array<{ mimeType: string }> }).contents[0]?.mimeType).toBe(
+      'application/json',
+    );
+
+    const readMissing = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 23,
+      method: 'resources/read',
+      params: { uri: 'crosdat://catalog/unknown' },
+    });
+    expect(readMissing?.error?.code).toBe(-32602);
+
+    const promptsReply = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 24,
+      method: 'prompts/list',
+      params: {},
+    });
+    const promptNames = (
+      (promptsReply?.result as { prompts: Array<{ name: string }> }).prompts
+    ).map((p) => p.name);
+    expect(promptNames).toEqual([
+      'paediatric_triage_workflow',
+      'safe_dose_and_check',
+      'evidence_grounded_brief',
+      'neonatal_tpn_review',
+      'obstetric_labour_check',
+    ]);
+
+    const promptGet = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 25,
+      method: 'prompts/get',
+      params: {
+        name: 'safe_dose_and_check',
+        arguments: { medicationKey: 'amoxicillin', weightKg: '10', ageDays: '365' },
+      },
+    });
+    const messages = (
+      promptGet?.result as { messages: Array<{ content: { text: string } }> }
+    ).messages;
+    expect(messages[0]?.content.text).toContain('check_prescribing_safety');
+
+    const promptMissing = await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 26,
+      method: 'prompts/get',
+      params: { name: 'missing_prompt' },
+    });
+    expect(promptMissing?.error?.code).toBe(-32602);
+  });
 });
