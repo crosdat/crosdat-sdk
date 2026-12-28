@@ -15,7 +15,9 @@
     "changeset": "changeset",
     "check-types": "turbo run check-types",
     "format": "prettier --write \"**/*.{ts,tsx,md,json,yaml,yml}\"",
-    "lint": "turbo run check-types",
+    "lint": "pnpm lint:bidi && turbo run check-types",
+    "lint:bidi": "node scripts/check-trojan-source.mjs",
+    "sbom:generate": "node scripts/generate-sbom.mjs",
     "test": "turbo run test",
     "version-packages": "changeset version"
   },

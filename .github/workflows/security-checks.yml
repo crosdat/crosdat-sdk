@@ -1,0 +1,38 @@
+name: security-checks
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  bidi-and-sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check Trojan Source BiDi characters
+        run: node scripts/check-trojan-source.mjs
+
+      - name: Run Trojan Source guard unit tests
+        run: node --test scripts/check-trojan-source.spec.mjs
+
+      - name: Generate deterministic CycloneDX 1.5 SBOM
+        run: node scripts/generate-sbom.mjs
+
+      - name: Verify SBOM SHA-256 checksum
+        run: sha256sum -c sbom.cdx.json.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyclonedx-sbom
+          path: |
+            sbom.cdx.json
+            sbom.cdx.json.sha256
+          retention-days: 90
