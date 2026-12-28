@@ -27,13 +27,47 @@ deno add npm:@crosdat/mcp npm:@crosdat/sdk
 
 ## Exposed Reference Clinical Tools
 
-1. `search_guidelines` — Retrieves cited excerpts from curated paediatric and neonatal guidelines, playbooks, and monographs.
+### Evaluation & Evidence Tools
+1. `search_guidelines` — Retrieves cited excerpts from curated clinical guidelines, playbooks, and monographs.
 2. `ask_clinical_evidence` — Answers clinical questions with citation-locked curated reference evidence, inline `[n]` citations, and deterministic tool calculations (`POST /evidence/ask`).
 3. `evaluate_triage_and_differentials` — Evaluates emergency and priority danger signs, next discriminating bedside questions, and ranked differentials with ICD-11, SNOMED CT, and LOINC codes.
 4. `calculate_paediatric_dose` — Computes weight-, age-, and indication-specific doses, max-dose ceilings, measurable `mL` volumes, continuous IV infusion recipes, and WHO AWaRe categories.
 5. `calculate_neonatal_tpn` — Computes neonatal parenteral nutrition compounding volumes, GIR, osmolarity, and calcium-phosphate safety alerts.
 6. `compute_growth_zscore` — Computes anthropometric z-scores and percentiles across WHO Child Growth (0–19y), CDC Growth (0–20y including 2022 extended BMI), Fenton Preterm (22–50w), INTERGROWTH-21st, Down syndrome, and Turner syndrome references.
 7. `run_clinical_calculator` — Runs deterministic bedside clinical calculators (Apgar, Ballard, Downes, Silverman-Andersen, Blantyre, pSOFA, Schwartz eGFR, Holliday-Segar, Bhutani bilirubin, and more).
+8. `evaluate_blood_compatibility` — Evaluates ABO/RhD blood component compatibility with neonatal dual-group rules and emergency-release guidance.
+9. `evaluate_investigation` — Grades laboratory investigation values against age-, sex-, and pregnancy-specific reference ranges.
+10. `get_immunisation_schedule` — Returns the routine vaccine schedule with recommended and overdue thresholds.
+11. `evaluate_early_warning` — Evaluates PEWS, NEWS2, and MEOWS early-warning scores, risk tiers, and escalation guidance.
+12. `evaluate_labour_care_guide` — Evaluates WHO Labour Care Guide alerts, dilation stall thresholds, and early PPH risk.
+
+### Read-Only Discovery Tools
+13. `list_calculators` — Lists available bedside calculators and required input fields.
+14. `list_clerking_complaints` — Lists curated presenting complaints and key questions.
+15. `list_dosing_medications` — Lists curated medications supported by dosing and prescribing safety tools.
+16. `list_investigations` — Lists laboratory tests and gradable field keys.
+17. `list_guideline_catalog` — Lists curated clinical playbooks and guideline hints.
+
+### Commercial Intelligence & Safety Tools
+18. `check_prescribing_safety` — Checks proposed medication orders for max-dose ceilings, allergy matches and cross-reactivity, pregnancy safety, renal adjustments, route mismatches, duplicates, and interactions.
+19. `validate_terminology_code` — Deterministically validates SNOMED CT (Verhoeff D5), LOINC (Mod-10), ICD-11, and RxNorm syntax plus active compiled bundle membership respecting export licence gates.
+20. `normalize_clinical_term` — Normalizes free-text local clinical labels into ontology-verified standard codes with confidence and human-review flag.
+21. `generate_caregiver_return_sheet` — Generates a guideline-anchored caregiver discharge urgent-return sheet with source citations and clinician-review disclaimer.
+
+## Exposed MCP Resources (Read-Only, Zero-AST)
+
+- `crosdat://catalog/calculators`
+- `crosdat://catalog/complaints`
+- `crosdat://catalog/medications`
+- `crosdat://catalog/guidelines`
+
+## Exposed MCP Workflow Prompts
+
+- `paediatric_triage_workflow`
+- `safe_dose_and_check`
+- `evidence_grounded_brief`
+- `neonatal_tpn_review`
+- `obstetric_labour_check`
 
 ## Transports & Protocol Versions
 
@@ -61,7 +95,7 @@ CROSDAT_API_KEY="ck_live_..." deno run -A npm:@crosdat/mcp
 
 ## Programmatic Composition
 
-Downstream servers can compose additional domain-specific tools onto `ClinicalKnowledgeMcpServer` without duplicating the 7 reference clinical tools:
+Downstream servers can compose additional domain-specific tools, resources, and prompts onto `ClinicalKnowledgeMcpServer`:
 
 ```ts
 import { createCrosdatClient } from '@crosdat/sdk';

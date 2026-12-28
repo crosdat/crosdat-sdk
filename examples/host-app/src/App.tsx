@@ -62,6 +62,7 @@ const ALL_EMBED_MODULES: Array<{ value: EmbedModuleKind; label: string }> = [
   { value: EmbedModuleKind.EARLY_WARNING, label: 'early-warning' },
   { value: EmbedModuleKind.BLOOD_COMPATIBILITY, label: 'blood-compatibility' },
   { value: EmbedModuleKind.SCAN_VIEWER, label: 'scan-viewer' },
+  { value: EmbedModuleKind.CAREGIVER_RETURN_SHEET, label: 'caregiver-return-sheet' },
 ];
 
 type DemoViewMode = 'all-embeds' | 'http-api';
@@ -940,6 +941,26 @@ export function App() {
                   onSafetyAlert={(al) => pushEvent('react:alert', 'scan-viewer', al)}
                   onFeedback={(event) => pushEvent('feedback', 'scan-viewer', event)}
                   onError={(err) => pushEvent('react:error', 'scan-viewer', err)}
+                />
+              </section>
+            ) : null}
+
+            {showModule(EmbedModuleKind.CAREGIVER_RETURN_SHEET) ? (
+              <section className="host-panel" data-testid="embed-caregiver-return-sheet">
+                <div className="host-panel-head">
+                  <h2>React: CaregiverReturnSheetEmbed</h2>
+                  <span className="host-badge">module: caregiver-return-sheet</span>
+                </div>
+                <CaregiverReturnSheetEmbed
+                  iframeTitle="Caregiver Urgent-Return Sheet"
+                  playbookSlug="paediatric-pneumonia"
+                  patientContext={patientContext}
+                  minHeightPx={460}
+                  onReady={(info) => pushEvent('react:ready', info.module, info)}
+                  onOutput={(out) => pushEvent('react:output', 'caregiver-return-sheet', out)}
+                  onSafetyAlert={(al) => pushEvent('react:alert', 'caregiver-return-sheet', al)}
+                  onFeedback={(event) => pushEvent('feedback', 'caregiver-return-sheet', event)}
+                  onError={(err) => pushEvent('react:error', 'caregiver-return-sheet', err)}
                 />
               </section>
             ) : null}

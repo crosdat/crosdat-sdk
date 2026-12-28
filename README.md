@@ -193,9 +193,10 @@ You can also invoke the stdio server directly with `pnpm dlx @crosdat/mcp`, `yar
 - `imaging-report` (`<ImagingReportEmbed />`) — Structured chest X-ray, abdominal ultrasound, and obstetric ultrasound reports with urgent-finding alerts.
 - `lab-result-check` (`<LabResultCheckEmbed />`) — Laboratory results graded by age, sex, and pregnancy.
 - `vaccine-schedule` (`<VaccineScheduleEmbed />`) — Routine vaccine schedule with overdue, due, upcoming, and given doses.
-- `early-warning` (`<EarlyWarningEmbed />`) — NEWS2 and obstetric early-warning (MEOWS) scores.
+- `early-warning` (`<EarlyWarningEmbed />`) — PEWS, NEWS2, and obstetric early-warning (MEOWS) scores.
 - `blood-compatibility` (`<BloodCompatibilityEmbed />`) — ABO and RhD blood component compatibility checker with neonatal dual-group rules and emergency-release guidance.
 - `scan-viewer` (`<ScanViewerEmbed />`) — Client-side DICOM scan viewer for local or host-loaded studies without server upload.
+- `caregiver-return-sheet` (`<CaregiverReturnSheetEmbed />`) — Guideline-anchored caregiver discharge urgent-return sheet with source citations and clinician-review disclaimer.
 
 ## Workspace Commands
 
