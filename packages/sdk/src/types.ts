@@ -2,11 +2,17 @@ import type {
   AppearanceThemePreset,
   AwareStewardshipCategory,
   BiologicalSex,
+  CaregiverSheetAgeGroup,
+  CaregiverSheetLanguage,
+  CaregiverSheetTranslationStatus,
   ClinicalAiMode,
   ClinicalAlertSeverity,
+  EarlyWarningRiskTier,
+  EarlyWarningScale,
   EmbedModuleKind,
   EvidenceAnswerStatus,
   PregnancyContext,
+  PrescribingAlertCode,
   ResultInterpretation,
   TelemetryMode,
   TerminologySystem,
@@ -882,6 +888,8 @@ export interface AskClinicalEvidenceInput {
   patient?: PatientClinicalContext;
   /** Optional active presenting complaint or playbook slugs to bias retrieval. */
   contextSlugs?: string[];
+  /** Optional explicit tool hints (`dosing`, `growth`, `calculator:<slug>`, `early-warning`). */
+  toolHints?: string[];
   /** Optional hospital-local formulary, substitution, and lab overrides. */
   facilityOverrides?: FacilityClinicalOverridesInput;
   /** Maximum number of supporting passage citations to return. */
@@ -910,16 +918,22 @@ export interface ClinicalEvidenceCitation {
 }
 
 /**
- * Deterministic calculator or dosing engine result invoked during clinical
- * evidence synthesis.
+ * Deterministic calculator, dosing, growth, or early-warning engine result
+ * invoked during clinical evidence synthesis.
  */
 export interface ClinicalEvidenceToolResult {
   /** Canonical tool identifier invoked by the gateway. */
   toolName: string;
   /** Plain-English summary of the deterministic calculation output. */
   summary: string;
-  /** Structured calculation payload returned by the deterministic engine. */
-  payload: Record<string, unknown>;
+  /** Compact summary of the explicit de-identified inputs supplied to the tool. */
+  inputSummary: string;
+  /** Structured deterministic output map returned by the calculation engine. */
+  result: Record<string, unknown>;
+  /** Engine or compiled content bundle version used to produce the result. */
+  version: string;
+  /** Authoritative guideline source citations backing the calculation. */
+  citations: string[];
 }
 
 /**
@@ -1007,6 +1021,44 @@ export interface ClinicalTransport {
   evaluateBloodCompatibility?(
     input: BloodCompatibilityEvaluationInput,
   ): Promise<BloodCompatibilityEvaluationResult>;
+  /** Evaluates PEWS, NEWS2, or MEOWS early-warning scores and escalation tiers. */
+  evaluateEarlyWarning?(
+    input: EarlyWarningEvaluationInput,
+  ): Promise<EarlyWarningEvaluationResult>;
+  /** Evaluates WHO Labour Care Guide alerts, dilation stall thresholds, and PPH risk. */
+  evaluateLabourCareGuide?(
+    input: LabourCareGuideEvaluationInput,
+  ): Promise<LabourCareGuideEvaluationResult>;
+  /** Checks proposed medication orders for dosing, allergy, renal, pregnancy, and interaction risks. */
+  checkPrescribingSafety?(
+    input: PrescribingSafetyCheckInput,
+  ): Promise<PrescribingSafetyCheckResult>;
+  /** Deterministically validates a clinical code's syntax and active bundle membership. */
+  validateTerminologyCode?(
+    input: TerminologyValidateCodeInput,
+  ): Promise<TerminologyValidateCodeResult>;
+  /** Looks up a licensed clinical terminology code and preferred term. */
+  lookupTerminologyCode?(
+    input: TerminologyLookupInput,
+  ): Promise<TerminologyLookupResult>;
+  /** Translates a licensed clinical code across SNOMED CT, LOINC, ICD-11, and RxNorm. */
+  translateTerminologyCode?(
+    input: TerminologyTranslateInput,
+  ): Promise<TerminologyTranslateResult>;
+  /** Normalizes free-text local clinical terms into ontology-verified standard codes. */
+  normalizeClinicalTerm?(
+    input: TerminologyNormalizeInput,
+  ): Promise<TerminologyNormalizeResult>;
+  /** Evaluates a de-identified FHIR R4 Bundle or Parameters payload via `POST /v1/fhir/$evaluate`. */
+  evaluateFhirBundle?(input: FhirEvaluateInput): Promise<FhirEvaluateResult>;
+  /** Generates a guideline-anchored caregiver urgent-return sheet from compiled playbook criteria. */
+  generateCaregiverReturnSheet?(
+    input: CaregiverReturnSheetInput,
+  ): Promise<CaregiverReturnSheetResult>;
+  /** Requests a signed AES-256-GCM encrypted offline bundle envelope (`API_KEY` required). */
+  requestBundleEnvelope?(): Promise<SignedBundleEnvelopeResult>;
+  /** Invokes a CDS Hooks 2.0 decision support service at the gateway origin root. */
+  invokeCdsHook?(serviceId: string, input: CdsHookRequestInput): Promise<CdsHookResponseResult>;
 }
 
 // -- Blood Compatibility & Scan Viewer ----------------------------------------
@@ -1095,5 +1147,317 @@ export interface ScanViewerEmbedOptions {
   modality?: string;
   /** Initial window/level preset identifier. */
   initialPreset?: string;
+}
+
+// -- Early Warning (PEWS / NEWS2 / MEOWS) -------------------------------------
+
+/** Input payload for `POST /v1/early-warning/evaluate`. */
+export interface EarlyWarningEvaluationInput {
+  /** Explicit scale (`PEWS`, `NEWS2`, `MEOWS`), or auto-selected from age/pregnancy when omitted. */
+  scale?: EarlyWarningScale;
+  /** Patient age in days (used for scale selection and PEWS age band cutoffs). */
+  ageDays?: number;
+  /** Pregnancy state (`PREGNANT`, `INTRAPARTUM`, `POSTPARTUM`, etc.) selecting MEOWS. */
+  pregnancyContext?: PregnancyContext;
+  /** Measured vital signs reading. */
+  vitals: VitalSignsReading & {
+    /** Capillary refill time in seconds (optional PEWS parameter). */
+    capillaryRefillSec?: number;
+    /** Paediatric respiratory effort indicator (`NORMAL`, `MILD`, `MODERATE`, `SEVERE`). */
+    workOfBreathing?: string;
+    /** Paediatric behaviour/neuro status (`PLAYING`, `SLEEPING`, `IRRITABLE`, `LETHARGIC`). */
+    behaviour?: string;
+  };
+}
+
+/** Evaluated early-warning score, breakdown, escalation guidance, and citations. */
+export interface EarlyWarningEvaluationResult {
+  scale: EarlyWarningScale;
+  score: number;
+  componentBreakdown: Record<string, number | string>;
+  riskTier: EarlyWarningRiskTier;
+  escalationGuidance: string;
+  alerts: ClinicalSafetyAlert[];
+  contentVersion: string;
+  citations: ClinicalBasisCitation[];
+}
+
+// -- WHO Labour Care Guide ----------------------------------------------------
+
+/** Input payload for `POST /v1/labour-care-guide/evaluate`. */
+export interface LabourCareGuideEvaluationInput {
+  /** Ordered intrapartum Labour Care Guide observation rows. */
+  observations: LabourObservation[];
+  /** Optional cumulative blood loss in mL for early PPH evaluation. */
+  estimatedBloodLossMl?: number;
+  /** Optional delivery mode (`VAGINAL` or `CAESAREAN`) selecting PPH threshold. */
+  deliveryMode?: 'VAGINAL' | 'CAESAREAN';
+  /** Optional ISO-8601 time of birth. */
+  birthAt?: string;
+}
+
+/** Structured WHO Labour Care Guide alert entry. */
+export interface LabourCareGuideAlert {
+  code: string;
+  severity: ClinicalAlertSeverity;
+  label: string;
+  urgent: boolean;
+  observedAt?: string;
+}
+
+/** Output returned by `POST /v1/labour-care-guide/evaluate`. */
+export interface LabourCareGuideEvaluationResult {
+  alerts: LabourCareGuideAlert[];
+  formattedLabels: string[];
+  urgentFlags: string[];
+  dilationStallDetected: boolean;
+  pphAssessment?: {
+    thresholdMl: number;
+    estimatedBloodLossMl: number;
+    earlyPphSuspected: boolean;
+  };
+  summary: Record<string, unknown>;
+  contentVersion: string;
+  citations: ClinicalBasisCitation[];
+}
+
+// -- Prescribing Safety Guardrail ---------------------------------------------
+
+/** Single proposed medication order checked by `POST /v1/prescribing/check-safety`. */
+export interface PrescribingProposedOrder {
+  medicationKey: string;
+  doseValue?: number;
+  doseUnit?: string;
+  route?: string;
+  frequency?: string;
+  formulationId?: string;
+}
+
+/** Strictly de-identified input payload for `POST /v1/prescribing/check-safety`. */
+export interface PrescribingSafetyCheckInput {
+  orders: PrescribingProposedOrder[];
+  patient: {
+    ageDays?: number;
+    weightKg?: number;
+    gestationalAgeWeeks?: number;
+    isPregnant?: boolean;
+    egfrMlMin?: number;
+  };
+  allergyDrugKeys?: string[];
+  allergyClasses?: string[];
+  activeMedicationKeys?: string[];
+  facilityOverrides?: FacilityClinicalOverridesInput;
+}
+
+/** Single structured prescribing safety alert returned by the gateway. */
+export interface PrescribingSafetyAlert {
+  code: string;
+  medicationKey: string;
+  severity: ClinicalAlertSeverity;
+  rationale: string;
+  citations: ClinicalBasisCitation[];
+}
+
+/** Output returned by `POST /v1/prescribing/check-safety`. */
+export interface PrescribingSafetyCheckResult {
+  safeToProceed: boolean;
+  alerts: PrescribingSafetyAlert[];
+  appliedFacilityOverrides: AppliedFacilityOverride[];
+  contentVersion: string;
+  citations: ClinicalBasisCitation[];
+}
+
+// -- Clinical Terminology APIs ------------------------------------------------
+
+/** Input payload for `POST /v1/terminology/validate-code`. */
+export interface TerminologyValidateCodeInput {
+  system: TerminologySystem;
+  code: string;
+}
+
+/** Output returned by `POST /v1/terminology/validate-code`. */
+export interface TerminologyValidateCodeResult {
+  system: TerminologySystem;
+  code: string;
+  normalizedCode: string;
+  licensedForExport: boolean;
+  validSyntax: boolean;
+  checkDigitAlgorithm?: string;
+  inActiveBundle: boolean;
+  preferredTerm?: string;
+  reason?: string;
+  snomedAttributionRequired: boolean;
+  attributionNotice?: string;
+  contentVersion: string;
+}
+
+/** Input payload for `POST /v1/terminology/lookup`. */
+export interface TerminologyLookupInput {
+  system: TerminologySystem;
+  code: string;
+}
+
+/** Output returned by `POST /v1/terminology/lookup`. */
+export interface TerminologyLookupResult {
+  found: boolean;
+  licensedForExport: boolean;
+  system: TerminologySystem;
+  code: string;
+  preferredTerm?: string;
+  entityKind?: string;
+  mappings: CodedTerm[];
+  snomedAttributionRequired: boolean;
+  attributionNotice?: string;
+  contentVersion: string;
+}
+
+/** Input payload for `POST /v1/terminology/translate`. */
+export interface TerminologyTranslateInput {
+  sourceSystem: TerminologySystem;
+  code: string;
+  targetSystem?: TerminologySystem;
+}
+
+/** Output returned by `POST /v1/terminology/translate`. */
+export interface TerminologyTranslateResult {
+  sourceSystem: TerminologySystem;
+  sourceCode: string;
+  licensedForExport: boolean;
+  matches: CodedTerm[];
+  suppressedSystems: string[];
+  snomedAttributionRequired: boolean;
+  attributionNotice?: string;
+  contentVersion: string;
+}
+
+/** Input payload for `POST /v1/terminology/normalize`. */
+export interface TerminologyNormalizeInput {
+  term: string;
+  domain?: 'ALL' | 'LAB' | 'SYMPTOM' | 'DRUG' | 'DIAGNOSIS';
+  limit?: number;
+}
+
+/** Verified terminology normalization candidate returned by the gateway. */
+export interface TerminologyNormalizedCandidate {
+  conceptKey: string;
+  label: string;
+  entityKind: string;
+  confidence: number;
+  codes: CodedTerm[];
+  snomedAttributionRequired: boolean;
+}
+
+/** Output returned by `POST /v1/terminology/normalize`. */
+export interface TerminologyNormalizeResult {
+  query: string;
+  candidates: TerminologyNormalizedCandidate[];
+  confidence: number;
+  requiresHumanReview: boolean;
+  attributionNotice?: string;
+  contentVersion: string;
+}
+
+// -- Headless FHIR R4 $evaluate -----------------------------------------------
+
+/** De-identified FHIR R4 Bundle or Parameters input for `POST /v1/fhir/$evaluate`. */
+export type FhirEvaluateInput = Record<string, unknown>;
+
+/** Output returned by `POST /v1/fhir/$evaluate`. */
+export interface FhirEvaluateResult {
+  resourceType: 'Bundle';
+  id: string;
+  type: 'collection';
+  timestamp?: string;
+  meta?: {
+    profile?: string[];
+    tag?: Array<{ system: string; code: string; display?: string }>;
+  };
+  entry: Array<{ fullUrl: string; resource: Record<string, unknown> }>;
+  cdsHooksCards?: Array<Record<string, unknown>>;
+}
+
+// -- Caregiver Urgent-Return Sheet --------------------------------------------
+
+/** Input payload for `POST /v1/caregiver-sheet/generate`. */
+export interface CaregiverReturnSheetInput {
+  /** Compiled playbook slug or condition key. */
+  playbookSlug: string;
+  /** Optional patient age group label. */
+  ageGroup?: CaregiverSheetAgeGroup;
+  /** Optional requested locale (defaults to `'en'`; falls back to reviewed English when unavailable). */
+  language?: CaregiverSheetLanguage;
+  /** Optional non-PHI facility display footer printed at the bottom of the sheet. */
+  facilityDisplayFooter?: string;
+}
+
+/** Structured section inside a generated caregiver urgent-return sheet. */
+export interface CaregiverSheetSection {
+  id: string;
+  heading: string;
+  items: string[];
+  urgent: boolean;
+}
+
+/** Output returned by `POST /v1/caregiver-sheet/generate`. */
+export interface CaregiverReturnSheetResult {
+  playbookSlug: string;
+  conditionTitle: string;
+  ageGroup: CaregiverSheetAgeGroup;
+  requestedLanguage: CaregiverSheetLanguage;
+  resolvedLanguage: CaregiverSheetLanguage;
+  translationStatus: CaregiverSheetTranslationStatus;
+  sections: CaregiverSheetSection[];
+  followUpSummary: string;
+  immunisationCheckRequired: boolean;
+  html: string;
+  markdown: string;
+  sourceCitations: string[];
+  contentVersion: string;
+  governanceDisclaimer: string;
+  facilityDisplayFooter?: string;
+}
+
+// -- Offline Bundle Envelope & CDS Hooks --------------------------------------
+
+/** Signed AES-256-GCM encrypted offline bundle envelope returned by `POST /v1/bundle/envelope`. */
+export interface SignedBundleEnvelopeResult {
+  version: string;
+  sha256: string;
+  keyId: string;
+  iv: string;
+  authTag: string;
+  ciphertextBase64: string;
+  signature: string;
+  expiresAt: string;
+}
+
+/** Request payload accepted by origin-root `POST /cds-services/:serviceId`. */
+export interface CdsHookRequestInput {
+  hook?: string;
+  hookInstance?: string;
+  context?: {
+    patientId?: string;
+    weightKg?: number;
+    redFlags?: string[];
+    draftMedications?: Array<{
+      drugKey: string;
+      drugName: string;
+      doseMgPerKg?: number;
+      maxSafeMgPerKg?: number;
+      awareCategory?: AwareStewardshipCategory;
+    }>;
+  };
+}
+
+/** Response returned by origin-root `POST /cds-services/:serviceId`. */
+export interface CdsHookResponseResult {
+  cards: Array<{
+    uuid?: string;
+    summary: string;
+    detail?: string;
+    indicator: 'info' | 'warning' | 'critical';
+    source: { label: string; url?: string };
+    suggestions?: Array<{ label: string; uuid?: string; isRecommended?: boolean }>;
+  }>;
 }
 

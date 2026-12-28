@@ -28,6 +28,7 @@ export const EmbedModuleKind = {
   EARLY_WARNING: 'early-warning',
   BLOOD_COMPATIBILITY: 'blood-compatibility',
   SCAN_VIEWER: 'scan-viewer',
+  CAREGIVER_RETURN_SHEET: 'caregiver-return-sheet',
 } as const;
 export type EmbedModuleKind = (typeof EmbedModuleKind)[keyof typeof EmbedModuleKind];
 
@@ -115,6 +116,11 @@ export const EMBED_MODULE_CATALOG: Readonly<Record<EmbedModuleKind, EmbedModuleC
     id: EmbedModuleKind.SCAN_VIEWER,
     label: 'Scan Viewer (DICOM)',
     reactComponent: 'ScanViewerEmbed',
+  },
+  [EmbedModuleKind.CAREGIVER_RETURN_SHEET]: {
+    id: EmbedModuleKind.CAREGIVER_RETURN_SHEET,
+    label: 'Caregiver Return Sheet',
+    reactComponent: 'CaregiverReturnSheetEmbed',
   },
 };
 
@@ -239,3 +245,83 @@ export const TerminologySystem = {
   WHO_ATC: 'atc',
 } as const;
 export type TerminologySystem = (typeof TerminologySystem)[keyof typeof TerminologySystem];
+
+/**
+ * Supported early-warning clinical deterioration scales.
+ */
+export const EarlyWarningScale = {
+  PEWS: 'PEWS',
+  NEWS2: 'NEWS2',
+  MEOWS: 'MEOWS',
+} as const;
+export type EarlyWarningScale = (typeof EarlyWarningScale)[keyof typeof EarlyWarningScale];
+
+/**
+ * Risk severity tier returned by early-warning evaluation.
+ */
+export const EarlyWarningRiskTier = {
+  LOW: 'LOW',
+  LOW_MEDIUM: 'LOW_MEDIUM',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  CRITICAL: 'CRITICAL',
+} as const;
+export type EarlyWarningRiskTier =
+  (typeof EarlyWarningRiskTier)[keyof typeof EarlyWarningRiskTier];
+
+/**
+ * Canonical prescribing safety alert codes returned by `/v1/prescribing/check-safety`.
+ */
+export const PrescribingAlertCode = {
+  EXCEEDS_MAX_SINGLE_DOSE: 'EXCEEDS_MAX_SINGLE_DOSE',
+  EXCEEDS_MAX_DAILY_DOSE: 'EXCEEDS_MAX_DAILY_DOSE',
+  ALLERGY_MATCH: 'ALLERGY_MATCH',
+  ALLERGY_CROSS_REACTIVITY: 'ALLERGY_CROSS_REACTIVITY',
+  PREGNANCY_SAFETY_ADVISORY: 'PREGNANCY_SAFETY_ADVISORY',
+  RENAL_DOSE_ADJUSTMENT: 'RENAL_DOSE_ADJUSTMENT',
+  RENAL_CONTRAINDICATED: 'RENAL_CONTRAINDICATED',
+  ROUTE_FORMULATION_MISMATCH: 'ROUTE_FORMULATION_MISMATCH',
+  ROUTE_NOT_DEFAULT_FOR_DRUG: 'ROUTE_NOT_DEFAULT_FOR_DRUG',
+  DUPLICATE_ACTIVE_ORDER: 'DUPLICATE_ACTIVE_ORDER',
+  INTERACTION: 'INTERACTION',
+} as const;
+export type PrescribingAlertCode =
+  (typeof PrescribingAlertCode)[keyof typeof PrescribingAlertCode];
+
+/**
+ * Locale identifier accepted by the caregiver urgent-return sheet API.
+ */
+export const CaregiverSheetLanguage = {
+  EN: 'en',
+  PCM: 'pcm',
+  HA: 'ha',
+  YO: 'yo',
+  IG: 'ig',
+  FR: 'fr',
+} as const;
+export type CaregiverSheetLanguage =
+  (typeof CaregiverSheetLanguage)[keyof typeof CaregiverSheetLanguage];
+
+/**
+ * Age group identifier accepted by the caregiver urgent-return sheet API.
+ */
+export const CaregiverSheetAgeGroup = {
+  NEONATE: 'NEONATE',
+  INFANT: 'INFANT',
+  CHILD: 'CHILD',
+  ADOLESCENT: 'ADOLESCENT',
+  MATERNAL: 'MATERNAL',
+  ADULT: 'ADULT',
+} as const;
+export type CaregiverSheetAgeGroup =
+  (typeof CaregiverSheetAgeGroup)[keyof typeof CaregiverSheetAgeGroup];
+
+/**
+ * Governance status describing whether requested copy used a clinically reviewed source.
+ */
+export const CaregiverSheetTranslationStatus = {
+  CLINICALLY_REVIEWED_SOURCE: 'CLINICALLY_REVIEWED_SOURCE',
+  ENGLISH_FALLBACK_PENDING_CLINICAL_REVIEW: 'ENGLISH_FALLBACK_PENDING_CLINICAL_REVIEW',
+} as const;
+export type CaregiverSheetTranslationStatus =
+  (typeof CaregiverSheetTranslationStatus)[keyof typeof CaregiverSheetTranslationStatus];

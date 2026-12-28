@@ -423,4 +423,48 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
       },
     ]);
   });
+
+  it('routes commercial clinical intelligence, FHIR, terminology, envelope, and origin-root CDS Hooks endpoints', async () => {
+    const urls: string[] = [];
+    const fetchFn: typeof fetch = vi.fn(async (input) => {
+      urls.push(typeof input === 'string' ? input : input.toString());
+      return new Response(JSON.stringify({ data: { ok: true, cards: [] } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const client = createCrosdatClient({
+      baseUrl: 'https://api.crosdat.com/api/v1',
+      apiKey: 'ck_test_intel',
+      enableDpop: false,
+      fetchFn,
+    });
+
+    await client.evaluateEarlyWarning({ scale: 'PEWS', vitals: { respiratoryRate: 30 } });
+    await client.evaluateLabourCareGuide({ observations: [] });
+    await client.checkPrescribingSafety({ orders: [], patient: {} });
+    await client.validateTerminologyCode({ system: 'snomed', code: '386661006' });
+    await client.lookupTerminologyCode({ system: 'loinc', code: '29463-7' });
+    await client.translateTerminologyCode({ sourceSystem: 'snomed', code: '386661006' });
+    await client.normalizeClinicalTerm({ term: 'PCV' });
+    await client.evaluateFhirBundle({ resourceType: 'Bundle', type: 'collection', entry: [] });
+    await client.generateCaregiverReturnSheet({ playbookSlug: 'paediatric-pneumonia' });
+    await client.requestBundleEnvelope();
+    await client.invokeCdsHook('crosdat-paediatric-triage', { hook: 'patient-view', context: {} });
+
+    expect(urls).toEqual([
+      'https://api.crosdat.com/api/v1/early-warning/evaluate',
+      'https://api.crosdat.com/api/v1/labour-care-guide/evaluate',
+      'https://api.crosdat.com/api/v1/prescribing/check-safety',
+      'https://api.crosdat.com/api/v1/terminology/validate-code',
+      'https://api.crosdat.com/api/v1/terminology/lookup',
+      'https://api.crosdat.com/api/v1/terminology/translate',
+      'https://api.crosdat.com/api/v1/terminology/normalize',
+      'https://api.crosdat.com/api/v1/fhir/$evaluate',
+      'https://api.crosdat.com/api/v1/caregiver-sheet/generate',
+      'https://api.crosdat.com/api/v1/bundle/envelope',
+      'https://api.crosdat.com/cds-services/crosdat-paediatric-triage',
+    ]);
+  });
 });

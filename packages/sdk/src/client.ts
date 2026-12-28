@@ -13,6 +13,10 @@ import type {
   CalculatorEvaluationInput,
   CalculatorEvaluationResult,
   CalculatorSummary,
+  CaregiverReturnSheetInput,
+  CaregiverReturnSheetResult,
+  CdsHookRequestInput,
+  CdsHookResponseResult,
   ClerkingComplaintSummary,
   ClinicalTransport,
   CreateEmbedSessionInput,
@@ -20,8 +24,12 @@ import type {
   DoseEvaluationInput,
   DoseEvaluationResult,
   DosingMedicationSummary,
+  EarlyWarningEvaluationInput,
+  EarlyWarningEvaluationResult,
   EmbedSessionCredentials,
   EvaluateDifferentialsInput,
+  FhirEvaluateInput,
+  FhirEvaluateResult,
   GrowthEvaluationInput,
   GrowthEvaluationResult,
   GrowthStandardsMap,
@@ -32,10 +40,23 @@ import type {
   InvestigationEvaluationInput,
   InvestigationEvaluationResult,
   InvestigationSummary,
+  LabourCareGuideEvaluationInput,
+  LabourCareGuideEvaluationResult,
   NeonatalTpnEvaluationInput,
   NeonatalTpnEvaluationResult,
+  PrescribingSafetyCheckInput,
+  PrescribingSafetyCheckResult,
+  SignedBundleEnvelopeResult,
   SubmitEmbedFeedbackInput,
   SubmitEmbedFeedbackResult,
+  TerminologyLookupInput,
+  TerminologyLookupResult,
+  TerminologyNormalizeInput,
+  TerminologyNormalizeResult,
+  TerminologyTranslateInput,
+  TerminologyTranslateResult,
+  TerminologyValidateCodeInput,
+  TerminologyValidateCodeResult,
 } from './types.js';
 
 /**
@@ -356,6 +377,113 @@ export class HttpClinicalTransport implements ClinicalTransport {
   ): Promise<BloodCompatibilityEvaluationResult> {
     return this.request<BloodCompatibilityEvaluationResult>('POST', '/blood/compatibility', input);
   }
+
+  /** @inheritdoc */
+  public evaluateEarlyWarning(
+    input: EarlyWarningEvaluationInput,
+  ): Promise<EarlyWarningEvaluationResult> {
+    return this.request<EarlyWarningEvaluationResult>('POST', '/early-warning/evaluate', input);
+  }
+
+  /** @inheritdoc */
+  public evaluateLabourCareGuide(
+    input: LabourCareGuideEvaluationInput,
+  ): Promise<LabourCareGuideEvaluationResult> {
+    return this.request<LabourCareGuideEvaluationResult>('POST', '/labour-care-guide/evaluate', input);
+  }
+
+  /** @inheritdoc */
+  public checkPrescribingSafety(
+    input: PrescribingSafetyCheckInput,
+  ): Promise<PrescribingSafetyCheckResult> {
+    return this.request<PrescribingSafetyCheckResult>('POST', '/prescribing/check-safety', input);
+  }
+
+  /** @inheritdoc */
+  public validateTerminologyCode(
+    input: TerminologyValidateCodeInput,
+  ): Promise<TerminologyValidateCodeResult> {
+    return this.request<TerminologyValidateCodeResult>('POST', '/terminology/validate-code', input);
+  }
+
+  /** @inheritdoc */
+  public lookupTerminologyCode(input: TerminologyLookupInput): Promise<TerminologyLookupResult> {
+    return this.request<TerminologyLookupResult>('POST', '/terminology/lookup', input);
+  }
+
+  /** @inheritdoc */
+  public translateTerminologyCode(
+    input: TerminologyTranslateInput,
+  ): Promise<TerminologyTranslateResult> {
+    return this.request<TerminologyTranslateResult>('POST', '/terminology/translate', input);
+  }
+
+  /** @inheritdoc */
+  public normalizeClinicalTerm(
+    input: TerminologyNormalizeInput,
+  ): Promise<TerminologyNormalizeResult> {
+    return this.request<TerminologyNormalizeResult>('POST', '/terminology/normalize', input);
+  }
+
+  /** @inheritdoc */
+  public evaluateFhirBundle(input: FhirEvaluateInput): Promise<FhirEvaluateResult> {
+    return this.request<FhirEvaluateResult>('POST', '/fhir/$evaluate', input);
+  }
+
+  /** @inheritdoc */
+  public generateCaregiverReturnSheet(
+    input: CaregiverReturnSheetInput,
+  ): Promise<CaregiverReturnSheetResult> {
+    return this.request<CaregiverReturnSheetResult>('POST', '/caregiver-sheet/generate', input);
+  }
+
+  /** @inheritdoc */
+  public requestBundleEnvelope(): Promise<SignedBundleEnvelopeResult> {
+    return this.request<SignedBundleEnvelopeResult>('POST', '/bundle/envelope', {});
+  }
+
+  /** @inheritdoc */
+  public async invokeCdsHook(
+    serviceId: string,
+    input: CdsHookRequestInput,
+  ): Promise<CdsHookResponseResult> {
+    const originRoot = this.baseUrl.replace(/\/api\/v1$/i, '').replace(/\/v1$/i, '');
+    const url = `${originRoot}/cds-services/${encodeURIComponent(serviceId)}`;
+    const bearer = this.sessionToken ?? this.apiKey;
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'Accept-Language': this.locale,
+      'X-Request-ID': globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-cds`,
+    };
+    if (this.enableDpop) {
+      const keyMaterial = await this.getOrCreateDpopKeyMaterial();
+      if (bearer) headers.Authorization = `DPoP ${bearer}`;
+      headers.DPoP = await signDpopProof({
+        keyMaterial,
+        httpMethod: 'POST',
+        httpUrl: url,
+        accessToken: bearer,
+        nonce: this.dpopNonce,
+      });
+    } else if (bearer) {
+      headers.Authorization = `Bearer ${bearer}`;
+    }
+
+    const response = await this.fetchFn(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(input),
+    });
+    if (!response.ok) {
+      throw new CrosdatApiError({
+        status: response.status,
+        code: `HTTP_${response.status}`,
+        message: `CDS Hooks request failed with status ${response.status}`,
+      });
+    }
+    return (await response.json()) as CdsHookResponseResult;
+  }
 }
 
 /**
@@ -519,6 +647,167 @@ export class CrosdatClient implements ClinicalTransport {
       throw new Error('Active transport does not implement evaluateBloodCompatibility()');
     }
     return this.transport.evaluateBloodCompatibility(input);
+  }
+
+  /**
+   * Evaluates PEWS, NEWS2, or MEOWS early-warning scores via `POST /v1/early-warning/evaluate`.
+   *
+   * @param input - Optional explicit scale, age/pregnancy context, and vital signs reading.
+   * @returns Score, component breakdown, risk tier, escalation guidance, alerts, and citations.
+   */
+  public evaluateEarlyWarning(
+    input: EarlyWarningEvaluationInput,
+  ): Promise<EarlyWarningEvaluationResult> {
+    if (!this.transport.evaluateEarlyWarning) {
+      throw new Error('Active transport does not implement evaluateEarlyWarning()');
+    }
+    return this.transport.evaluateEarlyWarning(input);
+  }
+
+  /**
+   * Evaluates WHO Labour Care Guide alerts and PPH thresholds via `POST /v1/labour-care-guide/evaluate`.
+   *
+   * @param input - Intrapartum observations and optional blood-loss estimate.
+   * @returns Typed alerts, formatted labels, urgent flags, dilation stall flag, and PPH assessment.
+   */
+  public evaluateLabourCareGuide(
+    input: LabourCareGuideEvaluationInput,
+  ): Promise<LabourCareGuideEvaluationResult> {
+    if (!this.transport.evaluateLabourCareGuide) {
+      throw new Error('Active transport does not implement evaluateLabourCareGuide()');
+    }
+    return this.transport.evaluateLabourCareGuide(input);
+  }
+
+  /**
+   * Checks proposed medication orders against dosing, allergy, renal, pregnancy,
+   * and duplicate/interaction safety rules via `POST /v1/prescribing/check-safety`.
+   *
+   * @param input - De-identified proposed orders, patient biometrics, allergies, and active meds.
+   * @returns Deterministic safety alerts, citations, and applied facility overrides.
+   */
+  public checkPrescribingSafety(
+    input: PrescribingSafetyCheckInput,
+  ): Promise<PrescribingSafetyCheckResult> {
+    if (!this.transport.checkPrescribingSafety) {
+      throw new Error('Active transport does not implement checkPrescribingSafety()');
+    }
+    return this.transport.checkPrescribingSafety(input);
+  }
+
+  /**
+   * Deterministically validates code syntax and active bundle membership via `POST /v1/terminology/validate-code`.
+   *
+   * @param input - Target terminology system and candidate code string.
+   * @returns Syntax verdict, bundle membership, licensing status, and SNOMED GPS attribution notice when required.
+   */
+  public validateTerminologyCode(
+    input: TerminologyValidateCodeInput,
+  ): Promise<TerminologyValidateCodeResult> {
+    if (!this.transport.validateTerminologyCode) {
+      throw new Error('Active transport does not implement validateTerminologyCode()');
+    }
+    return this.transport.validateTerminologyCode(input);
+  }
+
+  /**
+   * Looks up a licensed code and preferred term via `POST /v1/terminology/lookup`.
+   *
+   * @param input - Target terminology system and code.
+   * @returns Preferred term, licensed crosswalk mappings, and attribution metadata.
+   */
+  public lookupTerminologyCode(input: TerminologyLookupInput): Promise<TerminologyLookupResult> {
+    if (!this.transport.lookupTerminologyCode) {
+      throw new Error('Active transport does not implement lookupTerminologyCode()');
+    }
+    return this.transport.lookupTerminologyCode(input);
+  }
+
+  /**
+   * Translates a licensed clinical code across SNOMED CT, LOINC, ICD-11, and RxNorm via `POST /v1/terminology/translate`.
+   *
+   * @param input - Source system, code, and optional target system filter.
+   * @returns Matched licensed crosswalk terms and suppressed system list.
+   */
+  public translateTerminologyCode(
+    input: TerminologyTranslateInput,
+  ): Promise<TerminologyTranslateResult> {
+    if (!this.transport.translateTerminologyCode) {
+      throw new Error('Active transport does not implement translateTerminologyCode()');
+    }
+    return this.transport.translateTerminologyCode(input);
+  }
+
+  /**
+   * Normalizes messy local clinical labels into ontology-verified standard codes via `POST /v1/terminology/normalize`.
+   *
+   * @param input - Raw clinical term, optional domain filter, and result cap.
+   * @returns Verified candidate concepts with confidence and human-review flag.
+   */
+  public normalizeClinicalTerm(
+    input: TerminologyNormalizeInput,
+  ): Promise<TerminologyNormalizeResult> {
+    if (!this.transport.normalizeClinicalTerm) {
+      throw new Error('Active transport does not implement normalizeClinicalTerm()');
+    }
+    return this.transport.normalizeClinicalTerm(input);
+  }
+
+  /**
+   * Evaluates a de-identified FHIR R4 Bundle or Parameters resource via `POST /v1/fhir/$evaluate`.
+   *
+   * @param input - De-identified FHIR R4 Bundle or Parameters JSON object.
+   * @returns Valid FHIR R4 collection Bundle with GuidanceResponse, DetectedIssue, Observation, and optional CDS Hooks cards.
+   */
+  public evaluateFhirBundle(input: FhirEvaluateInput): Promise<FhirEvaluateResult> {
+    if (!this.transport.evaluateFhirBundle) {
+      throw new Error('Active transport does not implement evaluateFhirBundle()');
+    }
+    return this.transport.evaluateFhirBundle(input);
+  }
+
+  /**
+   * Generates a guideline-anchored caregiver urgent-return sheet via `POST /v1/caregiver-sheet/generate`.
+   *
+   * @param input - Compiled playbook slug, optional age group, locale, and facility footer.
+   * @returns Structured danger signs, printable HTML, Markdown, citations, and governance disclaimer.
+   */
+  public generateCaregiverReturnSheet(
+    input: CaregiverReturnSheetInput,
+  ): Promise<CaregiverReturnSheetResult> {
+    if (!this.transport.generateCaregiverReturnSheet) {
+      throw new Error('Active transport does not implement generateCaregiverReturnSheet()');
+    }
+    return this.transport.generateCaregiverReturnSheet(input);
+  }
+
+  /**
+   * Issues a signed encrypted offline medical content envelope via `POST /v1/bundle/envelope`.
+   *
+   * @returns Signed AES-256-GCM encrypted bundle envelope metadata and ciphertext.
+   */
+  public requestBundleEnvelope(): Promise<SignedBundleEnvelopeResult> {
+    if (!this.transport.requestBundleEnvelope) {
+      throw new Error('Active transport does not implement requestBundleEnvelope()');
+    }
+    return this.transport.requestBundleEnvelope();
+  }
+
+  /**
+   * Invokes a CDS Hooks 2.0 service at the gateway origin root (`POST /cds-services/:serviceId`).
+   *
+   * @param serviceId - Target CDS Hooks service identifier.
+   * @param input - CDS Hooks request context.
+   * @returns Ordered CDS Hooks cards.
+   */
+  public invokeCdsHook(
+    serviceId: string,
+    input: CdsHookRequestInput,
+  ): Promise<CdsHookResponseResult> {
+    if (!this.transport.invokeCdsHook) {
+      throw new Error('Active transport does not implement invokeCdsHook()');
+    }
+    return this.transport.invokeCdsHook(serviceId, input);
   }
 }
 
