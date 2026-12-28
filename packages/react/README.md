@@ -41,10 +41,11 @@ deno add npm:@crosdat/react npm:@crosdat/sdk
 - `<EarlyWarningEmbed />`
 - `<BloodCompatibilityEmbed component="..." />`
 - `<ScanViewerEmbed modality="..." />`
+- `<CaregiverReturnSheetEmbed playbookSlug="..." />`
 
 ## Zero-DOM Headless Hooks (`@crosdat/react/headless`)
 
-Build completely bespoke EHR forms and clinical workflows while delegating deterministic medical calculations, max-dose caps, z-scores, citation-locked evidence Q&A, and coded terminology attribution to **crosdat**:
+Build completely bespoke EHR forms and clinical workflows while delegating deterministic medical calculations, max-dose caps, z-scores, citation-locked evidence Q&A, prescribing safety, terminology checks, and coded attribution to **crosdat**:
 
 - `useClerkingSession()`
 - `useDosePrescriber()`
@@ -52,6 +53,17 @@ Build completely bespoke EHR forms and clinical workflows while delegating deter
 - `useClinicalCalculator()`
 - `useNeonatalTpn()`
 - `useClinicalEvidenceAsk()`
+- `useInvestigationCheck()`
+- `useBloodCompatibility()`
+- `useImmunisationSchedule()`
+- `useGuidelineSearch()`
+- `useEarlyWarning()`
+- `useLabourCareGuide()`
+- `useClinicalCatalog(kind)`
+- `usePrescribingSafetyCheck()`
+- `useTerminologyValidation()`
+- `useTerminologyNormalize()`
+- `useCaregiverReturnSheet()`
 
 ```tsx
 import { useDosePrescriber } from '@crosdat/react/headless';

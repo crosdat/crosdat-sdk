@@ -413,4 +413,190 @@ describe('@crosdat/react components and headless clinical hooks', () => {
     expect(iframes[0]!.src).toContain('https://embed.crosdat.com/blood-compatibility#crosdat=');
     expect(iframes[1]!.src).toContain('https://embed.crosdat.com/scan-viewer#crosdat=');
   });
+
+  it('renders CaregiverReturnSheetEmbed and executes all expanded headless hooks', async () => {
+    const {
+      CaregiverReturnSheetEmbed,
+    } = await import('../index.js');
+    const {
+      useBloodCompatibility,
+      useCaregiverReturnSheet,
+      useClinicalCatalog,
+      useEarlyWarning,
+      useGuidelineSearch,
+      useImmunisationSchedule,
+      useInvestigationCheck,
+      useLabourCareGuide,
+      usePrescribingSafetyCheck,
+      useTerminologyNormalize,
+      useTerminologyValidation,
+    } = await import('../headless/index.js');
+
+    const transport: ClinicalTransport = {
+      ...createMockTransport(),
+      evaluateInvestigation: vi.fn(async () => ({
+        investigationKey: 'FBC',
+        name: 'FBC',
+        values: [],
+        isCritical: false,
+        alerts: [],
+        citations: [],
+      })),
+      evaluateBloodCompatibility: vi.fn(async () => ({
+        component: 'RED_CELLS' as const,
+        donorGroup: 'O_NEGATIVE' as const,
+        verdict: 'COMPATIBLE' as const,
+        isEmergencyReleasable: true,
+        needsCrossmatch: false,
+        alerts: [],
+        citations: [],
+      })),
+      getImmunisationSchedule: vi.fn(async () => ({ entries: [], citations: [] })),
+      evaluateEarlyWarning: vi.fn(async () => ({
+        scale: 'PEWS' as const,
+        score: 2,
+        componentBreakdown: {},
+        riskTier: 'LOW' as const,
+        escalationGuidance: 'Routine monitoring',
+        alerts: [],
+        contentVersion: '2026.12',
+        citations: [],
+      })),
+      evaluateLabourCareGuide: vi.fn(async () => ({
+        alerts: [],
+        formattedLabels: [],
+        urgentFlags: [],
+        dilationStallDetected: false,
+        summary: {},
+        contentVersion: '2026.12',
+        citations: [],
+      })),
+      listClerkingComplaints: vi.fn(async () => []),
+      checkPrescribingSafety: vi.fn(async () => ({
+        safeToProceed: true,
+        alerts: [],
+        appliedFacilityOverrides: [],
+        contentVersion: '2026.12',
+        citations: [],
+      })),
+      validateTerminologyCode: vi.fn(async () => ({
+        system: 'snomed' as const,
+        code: '386661006',
+        normalizedCode: '386661006',
+        licensedForExport: true,
+        validSyntax: true,
+        inActiveBundle: true,
+        snomedAttributionRequired: true,
+        contentVersion: '2026.12',
+      })),
+      normalizeClinicalTerm: vi.fn(async () => ({
+        query: 'PCM',
+        candidates: [],
+        confidence: 0.9,
+        requiresHumanReview: false,
+        contentVersion: '2026.12',
+      })),
+      generateCaregiverReturnSheet: vi.fn(async () => ({
+        playbookSlug: 'paediatric-pneumonia',
+        conditionTitle: 'Paediatric Pneumonia',
+        ageGroup: 'CHILD' as const,
+        requestedLanguage: 'en' as const,
+        resolvedLanguage: 'en' as const,
+        translationStatus: 'CLINICALLY_REVIEWED_SOURCE' as const,
+        sections: [],
+        followUpSummary: 'Return in 2 days.',
+        immunisationCheckRequired: false,
+        html: '<article></article>',
+        markdown: '# Return Sheet',
+        sourceCitations: [],
+        contentVersion: '2026.12',
+        governanceDisclaimer: 'Clinician review required.',
+      })),
+    };
+    const client = createCrosdatClient({ transport });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <CrosdatClinicalProvider
+        client={client}
+        embedBaseUrl="https://embed.crosdat.com"
+        sessionToken="tok_all_hooks"
+      >
+        {children}
+      </CrosdatClinicalProvider>
+    );
+
+    const { container } = render(<CaregiverReturnSheetEmbed playbookSlug="paediatric-pneumonia" />, {
+      wrapper,
+    });
+    expect(container.querySelector('iframe')?.src).toContain('/caregiver-return-sheet#crosdat=');
+
+    const inv = renderHook(() => useInvestigationCheck(), { wrapper });
+    await act(async () => {
+      await inv.result.current.evaluate({ investigationKey: 'FBC', values: { hb: 11 }, patient: {} });
+    });
+    expect(inv.result.current.data?.investigationKey).toBe('FBC');
+
+    const blood = renderHook(() => useBloodCompatibility(), { wrapper });
+    await act(async () => {
+      await blood.result.current.evaluate({
+        component: 'RED_CELLS',
+        donorGroup: 'O_NEGATIVE',
+        recipientGroup: 'A_POSITIVE',
+      });
+    });
+    expect(blood.result.current.data?.verdict).toBe('COMPATIBLE');
+
+    const imm = renderHook(() => useImmunisationSchedule(), { wrapper });
+    await act(async () => {
+      await imm.result.current.evaluate();
+    });
+    expect(imm.result.current.data?.entries).toEqual([]);
+
+    const gs = renderHook(() => useGuidelineSearch(), { wrapper });
+    await act(async () => {
+      await gs.result.current.evaluate({ query: 'pneumonia' });
+    });
+    expect(gs.result.current.data?.hits).toEqual([]);
+
+    const ews = renderHook(() => useEarlyWarning(), { wrapper });
+    await act(async () => {
+      await ews.result.current.evaluate({ scale: 'PEWS', vitals: { respiratoryRate: 28 } });
+    });
+    expect(ews.result.current.data?.scale).toBe('PEWS');
+
+    const lcg = renderHook(() => useLabourCareGuide(), { wrapper });
+    await act(async () => {
+      await lcg.result.current.evaluate({ observations: [] });
+    });
+    expect(lcg.result.current.data?.dilationStallDetected).toBe(false);
+
+    const cat = renderHook(() => useClinicalCatalog('complaints'), { wrapper });
+    await act(async () => {
+      await cat.result.current.evaluate();
+    });
+    expect(cat.result.current.data).toEqual([]);
+
+    const rx = renderHook(() => usePrescribingSafetyCheck(), { wrapper });
+    await act(async () => {
+      await rx.result.current.evaluate({ orders: [], patient: {} });
+    });
+    expect(rx.result.current.data?.safeToProceed).toBe(true);
+
+    const val = renderHook(() => useTerminologyValidation(), { wrapper });
+    await act(async () => {
+      await val.result.current.evaluate({ system: 'snomed', code: '386661006' });
+    });
+    expect(val.result.current.data?.validSyntax).toBe(true);
+
+    const norm = renderHook(() => useTerminologyNormalize(), { wrapper });
+    await act(async () => {
+      await norm.result.current.evaluate({ term: 'PCM' });
+    });
+    expect(norm.result.current.data?.confidence).toBe(0.9);
+
+    const sheet = renderHook(() => useCaregiverReturnSheet(), { wrapper });
+    await act(async () => {
+      await sheet.result.current.evaluate({ playbookSlug: 'paediatric-pneumonia' });
+    });
+    expect(sheet.result.current.data?.resolvedLanguage).toBe('en');
+  });
 });

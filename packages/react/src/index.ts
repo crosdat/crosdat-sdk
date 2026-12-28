@@ -1,5 +1,6 @@
 export {
   BloodCompatibilityEmbed,
+  CaregiverReturnSheetEmbed,
   ClerkingEmbed,
   ClinicalCalculatorsEmbed,
   ClinicalEvidenceAskEmbed,
@@ -15,6 +16,7 @@ export {
   VaccineScheduleEmbed,
   type BaseClinicalEmbedProps,
   type BloodCompatibilityEmbedProps,
+  type CaregiverReturnSheetEmbedProps,
   type ClinicalCalculatorsEmbedProps,
   type ClinicalEvidenceAskEmbedProps,
   type ClinicalGuideEmbedProps,

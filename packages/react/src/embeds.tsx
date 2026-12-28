@@ -435,3 +435,30 @@ export function ScanViewerEmbed({ modality, ...rest }: ScanViewerEmbedProps) {
   );
 }
 
+/**
+ * Props for {@link CaregiverReturnSheetEmbed}, allowing an optional initial `playbookSlug`.
+ */
+export interface CaregiverReturnSheetEmbedProps extends BaseClinicalEmbedProps {
+  /** Optional clinical playbook slug pre-selected inside the urgent-return sheet. */
+  playbookSlug?: string;
+}
+
+/**
+ * Embedded guideline-anchored caregiver discharge urgent-return sheet.
+ *
+ * @param props - Optional playbook slug, appearance customisation, and output callbacks.
+ * @returns Runtime caregiver return sheet embed frame.
+ */
+export function CaregiverReturnSheetEmbed({
+  playbookSlug,
+  ...rest
+}: CaregiverReturnSheetEmbedProps) {
+  return (
+    <ClinicalModuleEmbedFrame
+      {...rest}
+      module={EmbedModuleKind.CAREGIVER_RETURN_SHEET}
+      targetSlug={playbookSlug}
+    />
+  );
+}
+
