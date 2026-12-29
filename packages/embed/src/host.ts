@@ -53,7 +53,7 @@ export interface MountClinicalEmbedOptions {
   /** Minimum iframe height in pixels before first resize event (default `420`). */
   minHeightPx?: number;
   /** Fired once the runtime module inside the frame completes initialization. */
-  onReady?: (info: { module: EmbedModuleKind; heightPx: number }) => void;
+  onReady?: (info: { module: EmbedModuleKind; heightPx: number; loadMs?: number }) => void;
   /** Fired whenever the embedded module produces a clinical output or save action. */
   onClinicalOutput?: (payload: unknown) => void;
   /** Fired whenever a clinical safety or danger-sign alert triggers. */
@@ -191,6 +191,7 @@ export function mountClinicalEmbed(
         options.onReady?.({
           module: data.module ?? options.module,
           heightPx: data.heightPx ?? (options.minHeightPx ?? 420),
+          ...(typeof data.loadMs === 'number' ? { loadMs: data.loadMs } : {}),
         });
         break;
       case FrameToHostMessageKind.RESIZE:

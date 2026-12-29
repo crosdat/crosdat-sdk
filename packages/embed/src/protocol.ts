@@ -120,6 +120,7 @@ export type FrameToHostMessage =
       kind: typeof FrameToHostMessageKind.READY;
       module: EmbedModuleKind;
       heightPx: number;
+      loadMs?: number;
     }
   | {
       channel: typeof CROSDAT_EMBED_CHANNEL;

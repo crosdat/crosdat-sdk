@@ -113,6 +113,8 @@ export interface ClinicalKnowledgeMcpServerOptions {
   additionalPrompts?: McpPromptDefinition[];
   /** Optional hook receiving extracted W3C `traceparent` context per JSON-RPC call. */
   onTraceContext?: (context: McpInvocationContext & { method: string; toolName?: string }) => void;
+  /** Optional hook receiving MCP `clientInfo` reported during `initialize`. */
+  onClientInfo?: (clientInfo: { name: string; version?: string }) => void;
 }
 
 /**
@@ -183,6 +185,7 @@ export class ClinicalKnowledgeMcpServer {
   public readonly serverName: string;
   public readonly serverVersion: string;
   private readonly onTraceContext?: ClinicalKnowledgeMcpServerOptions['onTraceContext'];
+  private readonly onClientInfo?: ClinicalKnowledgeMcpServerOptions['onClientInfo'];
 
   /**
    * Constructs a `ClinicalKnowledgeMcpServer` pre-loaded with the reference
@@ -195,6 +198,7 @@ export class ClinicalKnowledgeMcpServer {
     this.serverName = options.serverName ?? 'crosdat-clinical-mcp';
     this.serverVersion = options.serverVersion ?? '0.1.0';
     this.onTraceContext = options.onTraceContext;
+    this.onClientInfo = options.onClientInfo;
 
     for (const tool of buildReferenceClinicalMcpTools(
       options.transport,
@@ -427,6 +431,20 @@ export class ClinicalKnowledgeMcpServer {
       switch (request.method) {
         case 'initialize': {
           const negotiatedVersion = negotiateMcpProtocolVersion(request.params?.protocolVersion);
+          const rawClientInfo = request.params?.clientInfo;
+          if (rawClientInfo && typeof rawClientInfo === 'object' && this.onClientInfo) {
+            const name =
+              typeof (rawClientInfo as { name?: unknown }).name === 'string'
+                ? (rawClientInfo as { name: string }).name.trim()
+                : '';
+            const version =
+              typeof (rawClientInfo as { version?: unknown }).version === 'string'
+                ? (rawClientInfo as { version: string }).version.trim()
+                : undefined;
+            if (name) {
+              this.onClientInfo({ name, ...(version ? { version } : {}) });
+            }
+          }
           return {
             jsonrpc: '2.0',
             id: request.id,

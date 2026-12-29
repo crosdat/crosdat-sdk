@@ -626,4 +626,22 @@ describe('@crosdat/mcp clinical knowledge server and composition', () => {
     });
     expect((missingKeyReply?.result as { isError?: boolean }).isError).toBe(true);
   });
+
+  it('reports clientInfo via onClientInfo during initialize', async () => {
+    const onClientInfo = vi.fn();
+    const server = createClinicalKnowledgeMcpServer({
+      transport: createStubTransport(),
+      onClientInfo,
+    });
+    await server.handleJsonRpc({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2025-06-18',
+        clientInfo: { name: 'claude-desktop', version: '1.2.3' },
+      },
+    });
+    expect(onClientInfo).toHaveBeenCalledWith({ name: 'claude-desktop', version: '1.2.3' });
+  });
 });

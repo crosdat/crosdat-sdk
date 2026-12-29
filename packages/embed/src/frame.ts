@@ -86,8 +86,8 @@ export interface EmbedFrameReceiverOptions {
 export interface EmbedFrameReceiverHandle {
   /** Initial bootstrap configuration consumed from `#crosdat=...`. */
   readonly bootstrap: EmbedBootstrapPayload | null;
-  /** Notifies the parent window that the module has mounted and reports initial height. */
-  notifyReady(heightPx?: number): void;
+  /** Notifies the parent window that the module has mounted and reports initial height and load time. */
+  notifyReady(heightPx?: number, loadMs?: number): void;
   /** Notifies the parent window of a content height change. */
   notifyResize(heightPx: number): void;
   /** Emits a structured clinical calculation/clerking payload to the parent host. */
@@ -116,6 +116,7 @@ export interface EmbedFrameReceiverHandle {
 export function createEmbedFrameReceiver(
   options: EmbedFrameReceiverOptions = {},
 ): EmbedFrameReceiverHandle {
+  const initStartedAt = Date.now();
   const win = options.frameWindow ?? window;
   const bootstrap = consumeBootstrapFragment(win);
 
@@ -198,12 +199,17 @@ export function createEmbedFrameReceiver(
 
   return {
     bootstrap,
-    notifyReady(heightPx?: number): void {
+    notifyReady(heightPx?: number, loadMs?: number): void {
       if (!bootstrap) return;
+      const computedLoadMs =
+        typeof loadMs === 'number' && Number.isFinite(loadMs) && loadMs >= 0
+          ? Math.round(loadMs)
+          : Math.max(0, Math.round(Date.now() - initStartedAt));
       send({
         kind: FrameToHostMessageKind.READY,
         module: bootstrap.module,
         heightPx: heightPx ?? win.document?.documentElement?.scrollHeight ?? 480,
+        loadMs: computedLoadMs,
       });
     },
     notifyResize(heightPx: number): void {

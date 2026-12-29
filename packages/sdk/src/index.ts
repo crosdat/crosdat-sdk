@@ -1,8 +1,10 @@
 export {
+  CROSDAT_SDK_VERSION,
   CrosdatClient,
   DEFAULT_API_BASE_URL,
   HttpClinicalTransport,
   createCrosdatClient,
+  type EmbedTelemetryInput,
   type HttpClinicalTransportOptions,
 } from './client.js';
 export {

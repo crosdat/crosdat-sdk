@@ -25,8 +25,17 @@ export function startCliMcpServer(
   const client = createCrosdatClient({
     baseUrl,
     apiKey,
+    clientName: '@crosdat/mcp',
+    clientVersion: '0.1.0',
   });
-  const server = createClinicalKnowledgeMcpServer({ transport: client });
+  const server = createClinicalKnowledgeMcpServer({
+    transport: client,
+    onClientInfo: (info) => {
+      if (client.transport && 'setClientInfo' in client.transport && typeof client.transport.setClientInfo === 'function') {
+        client.transport.setClientInfo(`@crosdat/mcp (${info.name})`, info.version || '0.1.0');
+      }
+    },
+  });
   return runMcpStdioServer(server, io);
 }
 

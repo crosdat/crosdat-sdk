@@ -65,6 +65,31 @@ import type {
 export const DEFAULT_API_BASE_URL = 'https://api.crosdat.com/api/v1' as const;
 
 /**
+ * Semantic version of `@crosdat/sdk` sent in `X-Crosdat-SDK` request headers.
+ */
+export const CROSDAT_SDK_VERSION = '0.1.0' as const;
+
+/**
+ * Input payload for `POST /v1/embeds/telemetry` runtime embed telemetry beacons.
+ */
+export interface EmbedTelemetryInput {
+  /** Lifecycle or interaction event kind reported by the embed frame. */
+  eventKind: 'embed_mounted' | 'embed_error' | 'embed_interaction';
+  /** Embedded clinical module slug (for example `'dose-prescriber'`). */
+  module: string;
+  /** Optional mount-to-ready duration in milliseconds. */
+  loadMs?: number;
+  /** Optional stable non-PHI error code when `eventKind === 'embed_error'`. */
+  errorCode?: string;
+  /** Optional medical-content category (`complaint`, `playbook`, `drug`, `investigation`, `calculator`). */
+  contentKind?: string;
+  /** Optional canonical medical-content key or slug. */
+  contentKey?: string;
+  /** Optional interaction verb when `eventKind === 'embed_interaction'`. */
+  action?: string;
+}
+
+/**
  * Configuration options for {@link HttpClinicalTransport} and {@link createCrosdatClient}.
  */
 export interface HttpClinicalTransportOptions {
@@ -106,6 +131,16 @@ export interface HttpClinicalTransportOptions {
    * Preferred BCP-47 content locale sent in `Accept-Language` (defaults to `'en'`).
    */
   locale?: string;
+  /**
+   * Optional client package or integration name sent in `X-Crosdat-SDK`
+   * (defaults to `'@crosdat/sdk'`).
+   */
+  clientName?: string;
+  /**
+   * Optional client package version sent in `X-Crosdat-SDK`
+   * (defaults to {@link CROSDAT_SDK_VERSION}).
+   */
+  clientVersion?: string;
 }
 
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
@@ -122,6 +157,7 @@ export class HttpClinicalTransport implements ClinicalTransport {
   private readonly fetchFn: typeof fetch;
   private readonly maxRetries: number;
   private readonly locale: string;
+  private clientSdkHeader: string;
   private dpopNonce?: string;
 
   /**
@@ -140,6 +176,23 @@ export class HttpClinicalTransport implements ClinicalTransport {
     this.fetchFn = options.fetchFn ?? globalThis.fetch.bind(globalThis);
     this.maxRetries = options.maxRetries ?? 2;
     this.locale = options.locale ?? 'en';
+    const name = options.clientName?.trim() || '@crosdat/sdk';
+    const version = options.clientVersion?.trim() || CROSDAT_SDK_VERSION;
+    this.clientSdkHeader = `${name}/${version}`;
+  }
+
+  /**
+   * Updates the `X-Crosdat-SDK` attribution header sent on outgoing requests.
+   *
+   * @param clientName - Client identifier (for example `'@crosdat/mcp'` or `'my-app'`).
+   * @param clientVersion - Client semantic version string.
+   */
+  public setClientInfo(clientName: string, clientVersion: string): void {
+    const cleanName = clientName.trim();
+    const cleanVersion = clientVersion.trim();
+    if (cleanName && cleanVersion) {
+      this.clientSdkHeader = `${cleanName}/${cleanVersion}`;
+    }
   }
 
   /**
@@ -190,6 +243,7 @@ export class HttpClinicalTransport implements ClinicalTransport {
       const headers: Record<string, string> = {
         Accept: 'application/json',
         'Accept-Language': this.locale,
+        'X-Crosdat-SDK': this.clientSdkHeader,
         'X-Request-ID': globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${attempt}`,
       };
       if (body !== undefined) {
@@ -459,6 +513,17 @@ export class HttpClinicalTransport implements ClinicalTransport {
     const originRoot = this.baseUrl.replace(/\/api\/v1$/i, '').replace(/\/v1$/i, '');
     const url = `${originRoot}/cds-services/${encodeURIComponent(serviceId)}`;
     return this.requestUrl<CdsHookResponseResult>('POST', url, input, false);
+  }
+
+  /**
+   * Emits a non-billed zero-PHI embed lifecycle or interaction beacon to
+   * `POST /v1/embeds/telemetry` using the active embed session token.
+   *
+   * @param input - Embed telemetry event payload.
+   * @returns Acknowledgement envelope `{ accepted: true }`.
+   */
+  public sendEmbedTelemetry(input: EmbedTelemetryInput): Promise<{ accepted: boolean }> {
+    return this.request<{ accepted: boolean }>('POST', '/embeds/telemetry', input);
   }
 }
 
@@ -862,6 +927,20 @@ export class CrosdatClient implements ClinicalTransport {
       throw new Error('Active transport does not implement invokeCdsHook()');
     }
     return this.transport.invokeCdsHook(serviceId, input);
+  }
+
+  /**
+   * Emits a non-billed zero-PHI embed lifecycle or interaction beacon to
+   * `POST /v1/embeds/telemetry` when backed by {@link HttpClinicalTransport}.
+   *
+   * @param input - Embed telemetry event payload.
+   * @returns Acknowledgement envelope `{ accepted: true }`.
+   */
+  public sendEmbedTelemetry(input: EmbedTelemetryInput): Promise<{ accepted: boolean }> {
+    if (this.transport instanceof HttpClinicalTransport) {
+      return this.transport.sendEmbedTelemetry(input);
+    }
+    return Promise.resolve({ accepted: false });
   }
 }
 

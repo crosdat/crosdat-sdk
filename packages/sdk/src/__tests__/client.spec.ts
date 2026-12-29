@@ -538,4 +538,46 @@ describe('CrosdatClient and HttpClinicalTransport', () => {
       requestId: 'req-cds-404',
     });
   });
+
+  it('sends X-Crosdat-SDK attribution header and posts embed telemetry beacons', async () => {
+    const calls: Array<{ url: string; headers: Record<string, string>; body?: string }> = [];
+    const fetchFn: typeof fetch = vi.fn(async (input, init) => {
+      calls.push({
+        url: typeof input === 'string' ? input : input.toString(),
+        headers: (init?.headers ?? {}) as Record<string, string>,
+        body: init?.body as string | undefined,
+      });
+      return new Response(JSON.stringify({ data: { accepted: true } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const client = createCrosdatClient({
+      baseUrl: 'https://api.crosdat.com/api/v1',
+      sessionToken: 'sess_tok_embed',
+      enableDpop: false,
+      clientName: '@crosdat/mcp',
+      clientVersion: '0.1.0',
+      fetchFn,
+    });
+
+    const res = await client.sendEmbedTelemetry({
+      eventKind: 'embed_mounted',
+      module: 'dose-prescriber',
+      loadMs: 142,
+      contentKind: 'drug',
+      contentKey: 'AMOXICILLIN',
+    });
+    expect(res).toEqual({ accepted: true });
+    expect(calls[0]?.url).toBe('https://api.crosdat.com/api/v1/embeds/telemetry');
+    expect(calls[0]?.headers['X-Crosdat-SDK']).toBe('@crosdat/mcp/0.1.0');
+    expect(JSON.parse(calls[0]?.body ?? '{}')).toMatchObject({
+      eventKind: 'embed_mounted',
+      module: 'dose-prescriber',
+      loadMs: 142,
+      contentKind: 'drug',
+      contentKey: 'AMOXICILLIN',
+    });
+  });
 });

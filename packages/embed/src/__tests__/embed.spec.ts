@@ -507,4 +507,36 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     el.remove();
     preMountEl.remove();
   });
+
+  it('propagates loadMs from notifyReady to host onReady', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const onReady = vi.fn();
+    const mounted = mountClinicalEmbed(container, {
+      embedBaseUrl: 'https://embed.crosdat.com',
+      module: EmbedModuleKind.DOSE_PRESCRIBER,
+      sessionToken: 'tok_ready_ms',
+      onReady,
+    });
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        origin: 'https://embed.crosdat.com',
+        data: {
+          channel: CROSDAT_EMBED_CHANNEL,
+          channelNonce: mounted.channelNonce,
+          kind: FrameToHostMessageKind.READY,
+          module: EmbedModuleKind.DOSE_PRESCRIBER,
+          heightPx: 540,
+          loadMs: 215,
+        },
+      }),
+    );
+    expect(onReady).toHaveBeenCalledWith({
+      module: EmbedModuleKind.DOSE_PRESCRIBER,
+      heightPx: 540,
+      loadMs: 215,
+    });
+    mounted.unmount();
+    container.remove();
+  });
 });
