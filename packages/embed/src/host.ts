@@ -28,7 +28,7 @@ export const DEFAULT_EMBED_BASE_URL = 'https://embed.crosdat.com' as const;
  * clinical UI inside any DOM container.
  */
 export interface MountClinicalEmbedOptions {
-  /** Base runtime embed host URL (defaults to `https://embed.crosdat.com`). */
+  /** Base runtime embed host URL where `/embed/<module>` routes are served (defaults to `https://embed.crosdat.com`). */
   embedBaseUrl?: string;
   /** Module to mount (`growth-chart`, `clerking`, `dose-prescriber`, etc.). */
   module: EmbedModuleKind;
@@ -107,8 +107,11 @@ export function mountClinicalEmbed(
   options: MountClinicalEmbedOptions,
 ): MountedClinicalEmbed {
   const resolvedEmbedBaseUrl = (options.embedBaseUrl ?? DEFAULT_EMBED_BASE_URL).replace(/\/+$/g, '');
+  const embedRoot = resolvedEmbedBaseUrl.endsWith('/embed')
+    ? resolvedEmbedBaseUrl
+    : `${resolvedEmbedBaseUrl}/embed`;
   const parsedEmbedUrl = new URL(
-    `${resolvedEmbedBaseUrl}/${encodeURIComponent(options.module)}`,
+    `${embedRoot}/${encodeURIComponent(options.module)}`,
     globalThis.location?.origin ?? 'https://localhost',
   );
   const targetOrigin = parsedEmbedUrl.origin;

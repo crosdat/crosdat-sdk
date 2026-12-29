@@ -101,7 +101,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
       'allow-scripts allow-same-origin allow-forms',
     );
     expect(mounted.iframe.getAttribute('referrerpolicy')).toBe('no-referrer');
-    expect(mounted.iframe.src).toContain('https://embed.crosdat.com/growth-chart#crosdat=');
+    expect(mounted.iframe.src).toContain('https://embed.crosdat.com/embed/growth-chart#crosdat=');
 
     const postSpy = vi.spyOn(mounted.iframe.contentWindow!, 'postMessage');
     mounted.updateAppearance({ theme: 'crosdat-dark' });
@@ -294,7 +294,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
 
     const iframe = el.querySelector('iframe');
     expect(iframe).not.toBeNull();
-    expect(iframe?.src).toContain('https://embed.crosdat.com/clinical-calculators#crosdat=');
+    expect(iframe?.src).toContain('https://embed.crosdat.com/embed/clinical-calculators#crosdat=');
 
     const feedbackListener = vi.fn();
     el.addEventListener('crosdat:feedback', (e) => {
@@ -347,7 +347,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
       },
     });
 
-    expect(mounted.iframe.src).toContain('https://embed.crosdat.com/evidence-ask#crosdat=');
+    expect(mounted.iframe.src).toContain('https://embed.crosdat.com/embed/evidence-ask#crosdat=');
     const hashPart = mounted.iframe.src.slice(mounted.iframe.src.indexOf('#crosdat='));
     window.history.replaceState(null, '', `/embed/evidence-ask${hashPart}`);
     const decoded = consumeBootstrapFragment(window);
@@ -362,7 +362,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     container.remove();
   });
 
-  it('defaults embedBaseUrl to https://embed.crosdat.com when omitted', () => {
+  it('defaults embedBaseUrl to https://embed.crosdat.com and normalizes /embed/<module> without duplicating /embed', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -370,9 +370,17 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
       module: EmbedModuleKind.DOSE_PRESCRIBER,
       sessionToken: 'tok_default_url',
     });
-    expect(mounted.iframe.src).toContain('https://embed.crosdat.com/dose-prescriber#crosdat=');
-
+    expect(mounted.iframe.src).toContain('https://embed.crosdat.com/embed/dose-prescriber#crosdat=');
     mounted.unmount();
+
+    const withSuffix = mountClinicalEmbed(container, {
+      embedBaseUrl: 'https://embed.crosdat.com/embed/',
+      module: EmbedModuleKind.DOSE_PRESCRIBER,
+      sessionToken: 'tok_suffix_url',
+    });
+    expect(withSuffix.iframe.src).toContain('https://embed.crosdat.com/embed/dose-prescriber#crosdat=');
+    expect(withSuffix.iframe.src).not.toContain('/embed/embed/');
+    withSuffix.unmount();
     container.remove();
   });
 
@@ -386,7 +394,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
       sessionToken: 'tok_blood',
       targetSlug: 'RED_CELLS',
     });
-    expect(blood.iframe.src).toContain('https://embed.crosdat.com/blood-compatibility#crosdat=');
+    expect(blood.iframe.src).toContain('https://embed.crosdat.com/embed/blood-compatibility#crosdat=');
     blood.unmount();
 
     const scan = mountClinicalEmbed(container, {
@@ -395,7 +403,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
       sessionToken: 'tok_scan',
       targetSlug: 'CT',
     });
-    expect(scan.iframe.src).toContain('https://embed.crosdat.com/scan-viewer#crosdat=');
+    expect(scan.iframe.src).toContain('https://embed.crosdat.com/embed/scan-viewer#crosdat=');
     scan.unmount();
     container.remove();
   });
@@ -423,7 +431,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
 
     const iframe = el.querySelector('iframe');
     expect(iframe).not.toBeNull();
-    expect(iframe!.src).toContain('https://embed.crosdat.com/caregiver-return-sheet#crosdat=');
+    expect(iframe!.src).toContain('https://embed.crosdat.com/embed/caregiver-return-sheet#crosdat=');
 
     const hashPart = iframe!.src.slice(iframe!.src.indexOf('#crosdat='));
     window.history.replaceState(null, '', `/embed/caregiver-return-sheet${hashPart}`);

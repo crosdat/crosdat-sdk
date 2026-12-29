@@ -40,7 +40,7 @@ export interface CrosdatClinicalProviderProps {
   client?: CrosdatClient;
   /** Base API URL used when constructing a default `CrosdatClient` (defaults to `https://api.crosdat.com/api/v1`). */
   apiBaseUrl?: string;
-  /** Runtime embed host base URL where `/embed/:module` bundles are served (defaults to `https://embed.crosdat.com`). */
+  /** Runtime embed host base URL where `/embed/<module>` bundles are served (defaults to `https://embed.crosdat.com`). */
   embedBaseUrl?: string;
   /** Short-lived browser session bearer token. */
   sessionToken: string;
@@ -63,11 +63,12 @@ export interface CrosdatClinicalProviderProps {
  */
 export function CrosdatClinicalProvider(props: CrosdatClinicalProviderProps) {
   const resolvedEmbedBaseUrl = props.embedBaseUrl ?? DEFAULT_EMBED_BASE_URL;
+  const normalizedEmbedOrigin = resolvedEmbedBaseUrl.replace(/\/+$/g, '').replace(/\/embed$/, '');
   const resolvedApiBaseUrl =
     props.apiBaseUrl ??
-    (resolvedEmbedBaseUrl === DEFAULT_EMBED_BASE_URL
+    (normalizedEmbedOrigin === DEFAULT_EMBED_BASE_URL
       ? DEFAULT_API_BASE_URL
-      : `${resolvedEmbedBaseUrl.replace(/\/embed\/?$/, '')}/api/v1`);
+      : `${normalizedEmbedOrigin}/api/v1`);
 
   const resolvedClient = useMemo(() => {
     if (props.client) return props.client;

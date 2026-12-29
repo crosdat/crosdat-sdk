@@ -147,18 +147,18 @@ describe('@crosdat/react components and headless clinical hooks', () => {
 
     const iframes = container.querySelectorAll('iframe');
     expect(iframes).toHaveLength(12);
-    expect(iframes[0]?.src).toContain('/clerking#crosdat=');
-    expect(iframes[1]?.src).toContain('/growth-chart#crosdat=');
-    expect(iframes[2]?.src).toContain('/clinical-calculators#crosdat=');
-    expect(iframes[3]?.src).toContain('/dose-prescriber#crosdat=');
-    expect(iframes[4]?.src).toContain('/neonatal-tpn#crosdat=');
-    expect(iframes[5]?.src).toContain('/clinical-guide#crosdat=');
-    expect(iframes[6]?.src).toContain('/evidence-ask#crosdat=');
-    expect(iframes[7]?.src).toContain('/labour-care-guide#crosdat=');
-    expect(iframes[8]?.src).toContain('/imaging-report#crosdat=');
-    expect(iframes[9]?.src).toContain('/lab-result-check#crosdat=');
-    expect(iframes[10]?.src).toContain('/vaccine-schedule#crosdat=');
-    expect(iframes[11]?.src).toContain('/early-warning#crosdat=');
+    expect(iframes[0]?.src).toContain('/embed/clerking#crosdat=');
+    expect(iframes[1]?.src).toContain('/embed/growth-chart#crosdat=');
+    expect(iframes[2]?.src).toContain('/embed/clinical-calculators#crosdat=');
+    expect(iframes[3]?.src).toContain('/embed/dose-prescriber#crosdat=');
+    expect(iframes[4]?.src).toContain('/embed/neonatal-tpn#crosdat=');
+    expect(iframes[5]?.src).toContain('/embed/clinical-guide#crosdat=');
+    expect(iframes[6]?.src).toContain('/embed/evidence-ask#crosdat=');
+    expect(iframes[7]?.src).toContain('/embed/labour-care-guide#crosdat=');
+    expect(iframes[8]?.src).toContain('/embed/imaging-report#crosdat=');
+    expect(iframes[9]?.src).toContain('/embed/lab-result-check#crosdat=');
+    expect(iframes[10]?.src).toContain('/embed/vaccine-schedule#crosdat=');
+    expect(iframes[11]?.src).toContain('/embed/early-warning#crosdat=');
 
     const evidenceHash = iframes[6]!.src.slice(iframes[6]!.src.indexOf('#crosdat='));
     window.history.replaceState(null, '', `/embed/evidence-ask${evidenceHash}`);
@@ -410,8 +410,8 @@ describe('@crosdat/react components and headless clinical hooks', () => {
 
     const iframes = container.querySelectorAll('iframe');
     expect(iframes).toHaveLength(2);
-    expect(iframes[0]!.src).toContain('https://embed.crosdat.com/blood-compatibility#crosdat=');
-    expect(iframes[1]!.src).toContain('https://embed.crosdat.com/scan-viewer#crosdat=');
+    expect(iframes[0]!.src).toContain('https://embed.crosdat.com/embed/blood-compatibility#crosdat=');
+    expect(iframes[1]!.src).toContain('https://embed.crosdat.com/embed/scan-viewer#crosdat=');
   });
 
   it('renders CaregiverReturnSheetEmbed and executes all expanded headless hooks', async () => {
