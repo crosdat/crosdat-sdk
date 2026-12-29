@@ -46,6 +46,13 @@
           "description": "DPoP or Bearer licensee credential for the crosdat clinical gateway.",
           "isRequired": true,
           "isSecret": true
+        },
+        {
+          "name": "MCP-Protocol-Version",
+          "description": "Negotiated MCP protocol revision (2025-06-18, 2025-03-26, or 2024-11-05).",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "2025-06-18"
         }
       ]
     }

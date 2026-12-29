@@ -7,8 +7,13 @@ import { useDosePrescriber } from '@crosdat/react/headless';
 import type { PatientClinicalContext } from '@crosdat/sdk';
 
 interface PatientChartPanelProps {
-  embedBaseUrl: string;
+  /** Runtime embed host origin (defaults to `https://embed.crosdat.com`, serving `/embed/<module>`). */
+  embedBaseUrl?: string;
+  /** Commercial API gateway base URL (defaults to `https://api.crosdat.com/api/v1`). */
+  apiBaseUrl?: string;
+  /** Short-lived browser session token minted by your backend via `createEmbedSession()`. */
   sessionToken: string;
+  /** De-identified patient clinical context (`ageDays`, `sex`, `weightKg`, etc.). */
   patient: PatientClinicalContext;
 }
 
@@ -43,15 +48,20 @@ function QuickGentamicinBanner({ patient }: { patient: PatientClinicalContext })
 /**
  * Reference React EHR integration combining full runtime `<*Embed />` modules
  * with zero-DOM headless clinical hooks under a single `CrosdatClinicalProvider`.
+ *
+ * @param props - Optional gateway overrides, short-lived session token, and patient context.
+ * @returns Rendered EHR clinical panel.
  */
 export function PatientChartPanel({
-  embedBaseUrl,
+  embedBaseUrl = 'https://embed.crosdat.com',
+  apiBaseUrl,
   sessionToken,
   patient,
 }: PatientChartPanelProps) {
   return (
     <CrosdatClinicalProvider
       embedBaseUrl={embedBaseUrl}
+      apiBaseUrl={apiBaseUrl}
       sessionToken={sessionToken}
       appearance={{
         theme: 'neutral-clinical',

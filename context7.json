@@ -1,14 +1,16 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "crosdat SDK",
-  "description": "Official TypeScript SDK, Web Components, React embeds, headless clinical hooks, and MCP server for crosdat clinical decision support, paediatric dosing, neonatal TPN, growth charts, and citation-locked evidence Q&A.",
+  "description": "Official TypeScript SDK, Web Components, React embeds, headless clinical hooks, and MCP server for crosdat clinical decision support, paediatric dosing, neonatal TPN, growth charts, early warning, blood compatibility, terminology, FHIR R4, and citation-locked evidence Q&A.",
   "folders": ["packages", "examples", "skills"],
   "excludeFolders": ["**/node_modules", "**/dist", "**/.turbo", "**/__tests__"],
   "excludeFiles": ["CHANGELOG.md", "AGENTS.md"],
   "rules": [
-    "Never embed server-side ck_live_* or ck_test_* API keys in browser code; exchange them on your backend via client.createEmbedSession() for a short-lived browser sessionToken bound to a non-extractable WebCrypto ECDSA P-256 DPoP thumbprint.",
-    "Use @crosdat/sdk for typed HTTP + RFC 9449 DPoP clients, @crosdat/embed for framework-free <crosdat-clinical-embed> Web Components, @crosdat/react for React 18/19 embeds and @crosdat/react/headless hooks, and @crosdat/mcp for Model Context Protocol (2025-06-18 Streamable-HTTP and stdio) clinical servers.",
+    "Never embed server-side ck_live_* or ck_test_* API keys in browser code; exchange them on your backend via client.createEmbedSession() for a short-lived browser sessionToken bound to a non-extractable WebCrypto ECDSA P-256 DPoP thumbprint (cnf.jkt, RFC 9449).",
+    "Use @crosdat/sdk for typed HTTP + RFC 9449 DPoP clients, @crosdat/embed for framework-free <crosdat-clinical-embed> Web Components and mountClinicalEmbed(), @crosdat/react for 15 React 18/19 <*Embed /> components and 17 @crosdat/react/headless hooks, and @crosdat/mcp for Model Context Protocol (2025-06-18 Streamable-HTTP and stdio) clinical servers.",
+    "Runtime UI embeds support 15 EmbedModuleKind modules (clerking, growth-chart, clinical-calculators, dose-prescriber, neonatal-tpn, clinical-guide, evidence-ask, labour-care-guide, imaging-report, lab-result-check, vaccine-schedule, early-warning, blood-compatibility, scan-viewer, caregiver-return-sheet) mounted at <embedOrigin>/embed/<module>#crosdat=<base64url> and communicate over origin- and channelNonce-verified postMessage (channel: crosdat.clinical.embed.v1).",
+    "Theme embeds with the 5 AppearanceThemePreset options (crosdat-light, crosdat-dark, neutral-dark, neutral-clinical, high-contrast) and AppearanceVariables tokens mapped to --crosdat-* CSS custom properties.",
     "Always pass de-identified biological inputs (ageDays, sex, weightKg, heightCm, gestationalAgeDays, allergyKeys) to clinical APIs and MCP tools; never send patient names, hospital numbers, or contact details.",
-    "Default commercial endpoints are https://api.crosdat.com/api/v1 (REST), https://api.crosdat.com/api/v1/mcp (Streamable-HTTP MCP), and https://embed.crosdat.com (runtime embeds)."
+    "Default commercial endpoints are https://api.crosdat.com/api/v1 (REST), https://api.crosdat.com/api/v1/mcp (Streamable-HTTP MCP with 21 tools, 4 resources, and 5 prompts), and https://embed.crosdat.com (runtime embeds mounted under /embed/<module>)."
   ]
 }

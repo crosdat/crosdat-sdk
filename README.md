@@ -1,6 +1,6 @@
 # crosdatSDK
 
-**crosdatSDK** is the official public TypeScript, Web Component, React, and Model Context Protocol (MCP) SDK suite for integrating **crosdat Clinical Intelligence**—deterministic paediatric and neonatal clinical decision support, weight-based dosing, continuous IV infusion recipes, neonatal Total Parenteral Nutrition (TPN), WHO/CDC/Fenton/INTERGROWTH-21st growth curves, bedside clinical calculators, citation-locked evidence Q&A, and coded medical terminology crosswalks.
+**crosdatSDK** is the official public TypeScript, Web Component, React, and Model Context Protocol (MCP) SDK suite for integrating **crosdat Clinical Intelligence**—deterministic paediatric and neonatal clinical decision support, weight-based dosing, continuous IV infusion recipes, neonatal Total Parenteral Nutrition (TPN), WHO/CDC/Fenton/INTERGROWTH-21st/Down/Turner growth curves, bedside clinical calculators, citation-locked evidence Q&A, early-warning scores (PEWS, NEWS2, MEOWS), WHO Labour Care Guide, ABO/RhD blood compatibility, DICOM scan viewing, caregiver return sheets, headless FHIR R4 `$evaluate`, and coded medical terminology crosswalks.
 
 Documentation: [SDK Docs](https://crosdat.com/docs/sdk) · [Embeds Docs](https://crosdat.com/docs/embeds) · [MCP Docs](https://crosdat.com/docs/mcp) · [Developer Portal](https://portal.crosdat.com)
 
@@ -9,104 +9,44 @@ Documentation: [SDK Docs](https://crosdat.com/docs/sdk) · [Embeds Docs](https:/
 | Package | Purpose | Docs | Runtime Dependencies |
 | --- | --- | --- | --- |
 | [`@crosdat/sdk`](./packages/sdk) | Typed HTTP + RFC 9449 DPoP client (`DEFAULT_API_BASE_URL`), pluggable `ClinicalTransport`, and request/response DTOs | [SDK Docs](https://crosdat.com/docs/sdk) | Zero |
-| [`@crosdat/embed`](./packages/embed) | Framework-free `<crosdat-clinical-embed>` Web Component, `mountClinicalEmbed` (`DEFAULT_EMBED_BASE_URL`), and verified `postMessage` bridge | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/sdk` |
-| [`@crosdat/react`](./packages/react) | `<CrosdatClinicalProvider>`, `<*Embed />` components, and `@crosdat/react/headless` zero-DOM hooks | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/embed`, `@crosdat/sdk` (`react >= 18` peer) |
-| [`@crosdat/mcp`](./packages/mcp) | Model Context Protocol (MCP) server (`crosdat-mcp`, `2025-06-18` Streamable-HTTP + stdio) and extensible tool registry | [MCP Docs](https://crosdat.com/docs/mcp) | `@crosdat/sdk` |
+| [`@crosdat/embed`](./packages/embed) | Framework-free `<crosdat-clinical-embed>` Web Component, `mountClinicalEmbed` (`DEFAULT_EMBED_BASE_URL`), and verified `postMessage` bridge (`@crosdat/embed/frame`) | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/sdk` |
+| [`@crosdat/react`](./packages/react) | `<CrosdatClinicalProvider>`, 15 `<*Embed />` components, and 17 `@crosdat/react/headless` zero-DOM hooks | [Embeds Docs](https://crosdat.com/docs/embeds) | `@crosdat/embed`, `@crosdat/sdk` (`react >= 18` peer) |
+| [`@crosdat/mcp`](./packages/mcp) | Model Context Protocol (MCP) server (`crosdat-mcp`, `2025-06-18` Streamable-HTTP + stdio) exposing 21 tools, 4 resources, and 5 prompts | [MCP Docs](https://crosdat.com/docs/mcp) | `@crosdat/sdk` |
 
 ## AI Discovery & Agent Tooling
 
 - **Official MCP Registry manifest:** [`server.json`](./server.json) (`com.crosdat/clinical`, matching `mcpName` in [`packages/mcp/package.json`](./packages/mcp/package.json))
-- **Remote Streamable-HTTP MCP:** `https://api.crosdat.com/api/v1/mcp`
+- **Remote Streamable-HTTP MCP:** `https://api.crosdat.com/api/v1/mcp` (server card at `https://api.crosdat.com/.well-known/mcp/server-card.json`)
 - **Context7 indexing config:** [`context7.json`](./context7.json)
 - **Portable Agent Skill & Claude Plugin Marketplace:** [`skills/crosdat-sdk/SKILL.md`](./skills/crosdat-sdk/SKILL.md) and [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)
 
-## Architecture & Security Model
+## Architecture, Authentication & Security Model
 
-1. **Never embed `ck_live_*` API keys in browser code.** Your backend exchanges its server-side API key (`ck_live_*` or `ck_test_*`) via `client.createEmbedSession(...)` for a short-lived browser `sessionToken` bound to the browser's non-extractable WebCrypto ECDSA P-256 public key thumbprint (`cnf.jkt`, RFC 9449 DPoP).
-2. **Zero third-party cookies.** Runtime UI embeds receive their initial bootstrap envelope through an ephemeral URL `#fragment` (`#crosdat=...`), which is never transmitted in HTTP `Referer` headers or server access logs and is immediately scrubbed via `history.replaceState` on frame boot.
-3. **Origin + nonce verified `postMessage`.** Every message exchanged between the host page and the sandboxed `<iframe>` is validated against both `event.origin` and a per-mount cryptographic `channelNonce`.
-4. **Progressive customisation.** Style embedded modules with named presets (`crosdat-light`, `crosdat-dark`, `neutral-clinical`, `high-contrast`), semantic CSS tokens (`AppearanceConfig.variables`), slot classes (`AppearanceConfig.elements`), white-label footer control (`hideBranding`), configure host AI integration modes (`ClinicalAiHostOptions`: `crosdat-cloud`, `custom-endpoint`, `host-callbacks`, `disabled`), or build completely custom interfaces using `@crosdat/react/headless`.
-5. **De-identified clinical inputs.** SDK methods accept biological parameters (`ageDays`, `sex`, `weightKg`, `heightCm`, `gestationalAgeDays`, `allergyKeys`)—never patient names, medical record numbers, phone numbers, or addresses.
+1. **Sandbox (`ck_test_*`) vs. Live (`ck_live_*`) Keys:** Manage both key types in [portal.crosdat.com](https://portal.crosdat.com). Sandbox keys (`ck_test_*`) allow up to **2 registered non-production origins** with a **10 RPM / 2,000 monthly evaluations** cap; live keys (`ck_live_*`) run against your production plan. For interactive docs previews without signup, `POST /api/v1/sandbox/demo-token` mints a short-lived demo token.
+2. **Never embed `ck_live_*` or `ck_test_*` keys in browser code.** Your backend uses `Authorization: Bearer <apiKey>` to call `client.createEmbedSession({ module, origin, dpopJwkThumbprint })`, receiving a short-lived browser `sessionToken` bound to the browser's non-extractable WebCrypto ECDSA P-256 public key thumbprint (`cnf.jkt`, RFC 7638 / RFC 9449 DPoP).
+3. **Canonical `/embed/<module>` Iframe & `#crosdat=<base64url>` Bootstrap:** `DEFAULT_EMBED_BASE_URL` (`https://embed.crosdat.com`) resolves every module to `https://embed.crosdat.com/embed/<module>#crosdat=<base64url>`. Ephemeral fragments are never sent in HTTP `Referer` headers or server access logs, require zero third-party cookies, and are immediately scrubbed via `history.replaceState` by `consumeBootstrapFragment()`.
+4. **Origin + `channelNonce` Verified `postMessage`:** Every packet exchanged between the host page and the sandboxed `<iframe>` (`sandbox="allow-scripts allow-same-origin allow-forms"`, `referrerpolicy="no-referrer"`) carries `channel: 'crosdat.clinical.embed.v1'` and a per-mount cryptographic `channelNonce`, verified alongside `event.origin` and `event.source`.
+5. **De-identified Clinical Inputs Only:** SDK methods accept biological parameters (`ageDays`, `sex`, `weightKg`, `heightCm`, `gestationalAgeDays`, `allergyKeys`)—never patient names, medical record numbers, phone numbers, or addresses (`422 PHI_NOT_PERMITTED_ON_COMMERCIAL_GATEWAY`).
 
 ## Installation
 
 Install the packages needed for your runtime with `npm`, `pnpm`, `yarn`, `bun`, or `deno`:
 
-### `@crosdat/sdk`
-
 ```bash
-# npm
+# TypeScript SDK (server-side & DPoP)
 npm install @crosdat/sdk
 
-# pnpm
-pnpm add @crosdat/sdk
-
-# yarn
-yarn add @crosdat/sdk
-
-# bun
-bun add @crosdat/sdk
-
-# deno
-deno add npm:@crosdat/sdk
-```
-
-### `@crosdat/embed`
-
-```bash
-# npm
+# Framework-free Web Components & iframe bridge
 npm install @crosdat/embed @crosdat/sdk
 
-# pnpm
-pnpm add @crosdat/embed @crosdat/sdk
-
-# yarn
-yarn add @crosdat/embed @crosdat/sdk
-
-# bun
-bun add @crosdat/embed @crosdat/sdk
-
-# deno
-deno add npm:@crosdat/embed npm:@crosdat/sdk
-```
-
-### `@crosdat/react`
-
-```bash
-# npm
+# React 18/19 embeds & headless hooks
 npm install @crosdat/react @crosdat/sdk
 
-# pnpm
-pnpm add @crosdat/react @crosdat/sdk
-
-# yarn
-yarn add @crosdat/react @crosdat/sdk
-
-# bun
-bun add @crosdat/react @crosdat/sdk
-
-# deno
-deno add npm:@crosdat/react npm:@crosdat/sdk
-```
-
-### `@crosdat/mcp` (Standalone CLI)
-
-```bash
-# npm
+# Standalone MCP stdio server
 npx -y @crosdat/mcp
-
-# pnpm
-pnpm dlx @crosdat/mcp
-
-# yarn
-yarn dlx @crosdat/mcp
-
-# bun
-bunx @crosdat/mcp
-
-# deno
-deno run -A npm:@crosdat/mcp
 ```
+
+`pnpm add`, `yarn add`, `bun add`, and `deno add npm:...` (plus `pnpm dlx @crosdat/mcp`, `yarn dlx @crosdat/mcp`, `bunx @crosdat/mcp`, and `deno run -A npm:@crosdat/mcp`) are equally supported.
 
 ## Quickstart
 
@@ -171,32 +111,49 @@ export function PaediatricChart({ sessionToken }: { sessionToken: string }) {
       "command": "npx",
       "args": ["-y", "@crosdat/mcp"],
       "env": {
-        "CROSDAT_API_KEY": "ck_live_..."
+        "CROSDAT_API_KEY": "ck_live_...",
+        "CROSDAT_API_BASE_URL": "https://api.crosdat.com/api/v1"
       }
     }
   }
 }
 ```
 
-You can also invoke the stdio server directly with `pnpm dlx @crosdat/mcp`, `yarn dlx @crosdat/mcp`, `bunx @crosdat/mcp`, or `deno run -A npm:@crosdat/mcp`.
+Remote Streamable-HTTP (`2025-06-18`) agents connect to `https://api.crosdat.com/api/v1/mcp` with `Authorization: Bearer <apiKey>` (or `DPoP <sessionToken>` + `DPoP: <dpop+jwt>`).
 
-## Available Embed Modules
+## All 15 `EmbedModuleKind` Modules
 
-- `clerking` (`<ClerkingEmbed />`) — Structured paediatric and neonatal clerking, danger-sign triage, and ranked differentials.
-- `growth-chart` (`<GrowthChartEmbed />`) — Interactive WHO Child Growth (0–19 years), CDC (0–20 years including 2022 extended BMI), Fenton Preterm (22–50 weeks), INTERGROWTH-21st, Down syndrome, and Turner syndrome charts.
-- `clinical-calculators` (`<ClinicalCalculatorsEmbed />`) — Deterministic bedside clinical calculators (Apgar, Ballard, Downes, Silverman-Andersen, Blantyre, pSOFA, Schwartz eGFR, Holliday-Segar, Bhutani bilirubin, and more).
-- `dose-prescriber` (`<DosePrescriberEmbed />`) — Weight-, age-, and indication-specific dosing, max-dose capping, continuous IV infusion recipes, ISMP Tall-Man lettering, and WHO AWaRe stewardship badges.
-- `neonatal-tpn` (`<NeonatalTpnEmbed />`) — Neonatal parenteral nutrition compounding, GIR, osmolarity, and calcium-phosphate safety checks.
-- `clinical-guide` (`<ClinicalGuideEmbed />`) — Cited clinical playbooks with ICD-11, SNOMED CT GPS, ICD-10, LOINC, RxNorm, and WHO ATC codes.
-- `evidence-ask` (`<ClinicalEvidenceAskEmbed />`) — Citation-locked clinical reference evidence explorer backed by curated guidelines and deterministic tools.
-- `labour-care-guide` (`<LabourCareGuideEmbed />`) — WHO Labour Care Guide chart and observation form.
-- `imaging-report` (`<ImagingReportEmbed />`) — Structured chest X-ray, abdominal ultrasound, and obstetric ultrasound reports with urgent-finding alerts.
-- `lab-result-check` (`<LabResultCheckEmbed />`) — Laboratory results graded by age, sex, and pregnancy.
-- `vaccine-schedule` (`<VaccineScheduleEmbed />`) — Routine vaccine schedule with overdue, due, upcoming, and given doses.
-- `early-warning` (`<EarlyWarningEmbed />`) — PEWS, NEWS2, and obstetric early-warning (MEOWS) scores.
-- `blood-compatibility` (`<BloodCompatibilityEmbed />`) — ABO and RhD blood component compatibility checker with neonatal dual-group rules and emergency-release guidance.
-- `scan-viewer` (`<ScanViewerEmbed />`) — Client-side DICOM scan viewer for local or host-loaded studies without server upload.
-- `caregiver-return-sheet` (`<CaregiverReturnSheetEmbed />`) — Guideline-anchored caregiver discharge urgent-return sheet with source citations and clinician-review disclaimer.
+Every module mounts at `https://embed.crosdat.com/embed/<module>#crosdat=<base64url>`:
+
+| Module ID (`EmbedModuleKind`) | React Component (`@crosdat/react`) | Purpose |
+| --- | --- | --- |
+| `clerking` | `<ClerkingEmbed />` | Structured paediatric and neonatal clerking, danger-sign triage, and ranked differentials |
+| `growth-chart` | `<GrowthChartEmbed />` | WHO (0–19y), CDC (0–20y incl. 2022 extended BMI), Fenton Preterm (22–50w), INTERGROWTH-21st, Down, and Turner growth curves |
+| `clinical-calculators` | `<ClinicalCalculatorsEmbed />` | Deterministic bedside calculators (Apgar, Ballard, Downes, Silverman-Andersen, Blantyre, pSOFA, Schwartz eGFR, Holliday-Segar, Bhutani, and more) |
+| `dose-prescriber` | `<DosePrescriberEmbed />` | Weight-, age-, and indication-specific dosing, max-dose capping, continuous IV infusion recipes, ISMP Tall-Man lettering, and WHO AWaRe badges |
+| `neonatal-tpn` | `<NeonatalTpnEmbed />` | Neonatal parenteral nutrition compounding, GIR, osmolarity, and calcium-phosphate safety checks |
+| `clinical-guide` | `<ClinicalGuideEmbed />` | Cited clinical playbooks with ICD-11, SNOMED CT GPS, ICD-10, LOINC, RxNorm, and WHO ATC codes |
+| `evidence-ask` | `<ClinicalEvidenceAskEmbed />` | Citation-locked clinical reference evidence explorer backed by curated guidelines and deterministic tools |
+| `labour-care-guide` | `<LabourCareGuideEmbed />` | WHO Labour Care Guide chart and observation form |
+| `imaging-report` | `<ImagingReportEmbed />` | Structured chest X-ray (`CHEST_XRAY`), abdominal ultrasound (`ABDOMINAL_ULTRASOUND`), and obstetric ultrasound (`OBSTETRIC_ULTRASOUND`) reports |
+| `lab-result-check` | `<LabResultCheckEmbed />` | Laboratory results graded by age, sex, and pregnancy |
+| `vaccine-schedule` | `<VaccineScheduleEmbed />` | Routine vaccine schedule with overdue, due, upcoming, and given doses |
+| `early-warning` | `<EarlyWarningEmbed />` | PEWS, NEWS2, and obstetric early-warning (MEOWS) scores |
+| `blood-compatibility` | `<BloodCompatibilityEmbed />` | ABO and RhD blood component compatibility checker with neonatal dual-group rules and emergency-release guidance |
+| `scan-viewer` | `<ScanViewerEmbed />` | Client-side DICOM scan viewer for local or host-loaded studies without server upload |
+| `caregiver-return-sheet` | `<CaregiverReturnSheetEmbed />` | Guideline-anchored caregiver discharge urgent-return sheet with source citations and clinician-review disclaimer |
+
+## Appearance Presets & Design Tokens (`AppearanceConfig`)
+
+- **5 built-in presets (`AppearanceThemePreset`):** `crosdat-light`, `crosdat-dark`, `neutral-dark`, `neutral-clinical`, `high-contrast`.
+- **12 design-token variables (`AppearanceVariables`):** `colorPrimary`, `colorBackground`, `colorSurface`, `colorText`, `colorTextMuted`, `colorDanger`, `colorWarning`, `colorBorder`, `fontFamily`, `fontFamilyMono`, `borderRadius`, and `density` (`'compact' | 'comfortable' | 'touch'`). Mapped onto `--crosdat-*` CSS custom properties and `data-crosdat-theme` / `data-crosdat-density` attributes.
+- **Additional controls:** `elements` (slot class overrides), `labels` (UI label overrides), `hideBranding` (requires white-label entitlement; source citations stay visible), and `hideFeedback`.
+
+## Events, Webhooks & Error Codes
+
+- **Embed `postMessage` & DOM events:** `READY` (`crosdat:ready`), `RESIZE`, `CLINICAL_OUTPUT` (`crosdat:output`), `SAFETY_ALERT` (`crosdat:alert`), `ANALYTICS_EVENT` (`crosdat:analytics`), `FEEDBACK` (`crosdat:feedback`), and `ERROR` (`crosdat:error`, including `INVALID_JSON_ATTRIBUTE` and `EMBED_RUNTIME_ERROR`).
+- **Signed outbound webhooks (configured in `portal.crosdat.com`):** Dispatched with headers `X-Crosdat-Event`, `X-Crosdat-Delivery`, and `X-Crosdat-Signature: t=<unix_seconds>,v1=<hmac_sha256_hex>` (HMAC-SHA256 over `${timestamp}.${rawBody}`, emitting dual `v1=` signatures during 24-hour secret rotation windows). Supported event types: `usage.threshold`, `usage.cap_reached`, `key.rotated`, `invoice.paid`, `portal.ping`, and `webhook.test`.
+- **HTTP gateway errors (`CrosdatApiError`):** Automatic retry on `429`, `502`, `503`, and `504` (`maxRetries = 2` default). Typed error codes include `PHI_NOT_PERMITTED_ON_COMMERCIAL_GATEWAY` (`422`), `IP_KEY_INVALID`, `IP_SESSION_INVALID`, `IP_DPOP_INVALID`, `IP_DPOP_REPLAY_DETECTED`, `IP_SCRAPING_DETECTED`, `LICENSEE_ORIGIN_DENIED`, `LICENSEE_KILL_SWITCH_ACTIVE`, `LICENSEE_SPEND_CAP_EXCEEDED`, `QUOTA_EXCEEDED`, `DEMO_SANDBOX_RATE_LIMIT_EXCEEDED`, `DEMO_SANDBOX_ENDPOINT_FORBIDDEN`, `CLINICAL_CONCEPT_NOT_FOUND`, and `BAD_REQUEST`.
 
 ## Workspace Commands
 

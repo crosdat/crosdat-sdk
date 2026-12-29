@@ -73,6 +73,7 @@
             <option value="early-warning">early-warning</option>
             <option value="blood-compatibility">blood-compatibility</option>
             <option value="scan-viewer">scan-viewer</option>
+            <option value="caregiver-return-sheet">caregiver-return-sheet</option>
           </select>
         </p>
         <div id="webcomponent-root"></div>
@@ -95,16 +96,21 @@
       // 1. Fetch a short-lived DPoP-bound session token from your host backend.
       //    Manage scoped ck_test_* sandbox keys and up to 2 non-production origins at
       //    https://portal.crosdat.com — never expose ck_live_* or ck_test_* keys in browser code.
+      //    @crosdat/embed resolves embedBaseUrl (default https://embed.crosdat.com) to
+      //    https://embed.crosdat.com/embed/<module>#crosdat=<base64url>.
       const sessionRes = await fetch('/api/crosdat/embed-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ module: 'all', origin: window.location.origin }),
       });
-      const { embedBaseUrl, sessionToken } = await sessionRes.json();
+      const { embedBaseUrl, apiBaseUrl, sessionToken } = await sessionRes.json();
 
       // 2. Declarative custom element mount (any HTML framework or none at all).
       const wc = document.createElement('crosdat-clinical-embed');
-      wc.setAttribute('embed-base-url', embedBaseUrl);
+      wc.setAttribute('embed-base-url', embedBaseUrl || 'https://embed.crosdat.com');
+      if (apiBaseUrl) {
+        wc.setAttribute('api-base-url', apiBaseUrl);
+      }
       wc.setAttribute('module', 'growth-chart');
       wc.setAttribute('session-token', sessionToken);
       wc.setAttribute('theme', 'neutral-dark');
@@ -119,6 +125,7 @@
         'lab-result-check': 'FULL_BLOOD_COUNT',
         'blood-compatibility': 'RED_CELLS',
         'scan-viewer': 'CR',
+        'caregiver-return-sheet': 'paediatric-pneumonia',
       };
       moduleSelect.addEventListener('change', () => {
         const selected = moduleSelect.value;
