@@ -40,6 +40,8 @@ export interface MountClinicalEmbedOptions {
   apiBaseUrl?: string;
   /** Optional host AI integration options (`crosdat-cloud`, `custom-endpoint`, `host-callbacks`, or `disabled`). */
   ai?: ClinicalAiHostOptions;
+  /** Opt-in flag permitting microphone capture (`allow="microphone"`) inside the embed iframe for voice or ambient clerking. Defaults to `false`. */
+  allowMicrophone?: boolean;
   /** Optional visual customisation tokens, theme preset, and white-label flag. */
   appearance?: AppearanceConfig;
   /** Optional de-identified patient biological context. */
@@ -136,6 +138,9 @@ export function mountClinicalEmbed(
   iframe.src = `${parsedEmbedUrl.toString()}${fragment}`;
   iframe.title = options.iframeTitle ?? `crosdat ${options.module}`;
   iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+  if (options.allowMicrophone === true) {
+    iframe.setAttribute('allow', 'microphone');
+  }
   iframe.setAttribute('referrerpolicy', 'no-referrer');
   iframe.style.width = '100%';
   iframe.style.minHeight = `${options.minHeightPx ?? 420}px`;
@@ -279,6 +284,7 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
       'patient-context',
       'facility-overrides',
       'ai',
+      'allow-microphone',
     ];
   }
 
@@ -488,6 +494,8 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
       this.facilityOverridesValue ??
       this.readJsonObjectAttribute<FacilityClinicalOverridesInput>('facility-overrides');
     const ai = this.aiValue ?? this.readJsonObjectAttribute<ClinicalAiHostOptions>('ai');
+    const allowMicrophone =
+      this.hasAttribute('allow-microphone') && this.getAttribute('allow-microphone') !== 'false';
     this.mounted = mountClinicalEmbed(this, {
       embedBaseUrl,
       apiBaseUrl: this.getAttribute('api-base-url') ?? undefined,
@@ -499,6 +507,7 @@ export class CrosdatClinicalEmbedElement extends HTMLElement {
       patientContext,
       facilityOverrides,
       ai,
+      allowMicrophone,
       onReady: (detail) => this.dispatchEvent(new CustomEvent('crosdat:ready', { detail })),
       onClinicalOutput: (detail) =>
         this.dispatchEvent(new CustomEvent('crosdat:output', { detail })),

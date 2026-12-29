@@ -66,7 +66,8 @@ const embed = mountClinicalEmbed(document.getElementById('chart')!, {
     variables: { colorPrimary: '#0f766e', density: 'compact' },
   },
   ai: { mode: 'crosdat-cloud', voiceEnabled: true, ambientEnabled: false },
-  onReady: ({ module, heightPx }) => console.log('Mounted', module, heightPx),
+  allowMicrophone: true, // opt-in: adds allow="microphone" to the iframe
+  onReady: ({ module, heightPx, loadMs }) => console.log('Mounted', module, heightPx, loadMs),
   onClinicalOutput: (result) => console.log(result),
   onSafetyAlert: (alert) => console.warn(alert),
   onAnalyticsEvent: (event) => console.debug(event),
@@ -85,11 +86,11 @@ embed.updateGrowthOptions({ curveScale: 'sd', allowExports: true });
 Every message on `CROSDAT_EMBED_CHANNEL` (`'crosdat.clinical.embed.v1'`) is verified against both `event.origin` (plus `event.source === iframe.contentWindow` on the host) and the per-mount `channelNonce`:
 
 - **Host → Frame (`HostToFrameMessageKind`):** `UPDATE_APPEARANCE`, `UPDATE_CONTEXT`, `UPDATE_FACILITY_OVERRIDES`, `UPDATE_GROWTH_OPTIONS`, `PING`. Calls sent before `READY` are queued and flushed automatically once `READY` arrives.
-- **Frame → Host (`FrameToHostMessageKind`):** `READY`, `RESIZE`, `CLINICAL_OUTPUT`, `SAFETY_ALERT`, `ANALYTICS_EVENT`, `FEEDBACK`, `ERROR`.
+- **Frame → Host (`FrameToHostMessageKind`):** `READY` (includes optional `loadMs` load-timing telemetry), `RESIZE`, `CLINICAL_OUTPUT`, `SAFETY_ALERT`, `ANALYTICS_EVENT`, `FEEDBACK`, `ERROR`.
 
 ## Custom Element (`<crosdat-clinical-embed>`)
 
-Observed HTML attributes: `embed-base-url`, `api-base-url`, `module`, `session-token`, `target-slug`, `theme`, `hide-branding`, `hide-feedback`, `color-primary`, `primary-color`, `density`, `growth-options`, `patient-context`, `facility-overrides`, and `ai`.
+Observed HTML attributes: `embed-base-url`, `api-base-url`, `module`, `session-token`, `target-slug`, `theme`, `hide-branding`, `hide-feedback`, `color-primary`, `primary-color`, `density`, `allow-microphone` (opt-in boolean granting `allow="microphone"` for voice or ambient clerking embeds), `growth-options`, `patient-context`, `facility-overrides`, and `ai`.
 
 Matching JS property setters (`element.patientContext`, `element.facilityOverrides`, `element.ai`) push updates over `postMessage` (or trigger a remount for `ai`). Malformed JSON attributes dispatch a `crosdat:error` event with `code: 'INVALID_JSON_ATTRIBUTE'`.
 
@@ -107,6 +108,7 @@ registerClinicalEmbedElement();
   session-token="eyJ..."
   theme="neutral-clinical"
   density="compact"
+  allow-microphone
   patient-context='{"ageDays":400,"sex":"MALE","weightKg":10}'
 ></crosdat-clinical-embed>
 ```

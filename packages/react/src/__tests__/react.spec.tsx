@@ -610,4 +610,23 @@ describe('@crosdat/react components and headless clinical hooks', () => {
     });
     expect(sheet.result.current.data?.resolvedLanguage).toBe('en');
   });
+
+  it('forwards opt-in allowMicrophone prop onto the ClerkingEmbed iframe', () => {
+    const client = createCrosdatClient({ transport: {} as never });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <CrosdatClinicalProvider
+        client={client}
+        embedBaseUrl="https://embed.crosdat.com"
+        sessionToken="tok_mic_react"
+      >
+        {children}
+      </CrosdatClinicalProvider>
+    );
+
+    const { container, rerender } = render(<ClerkingEmbed />, { wrapper });
+    expect(container.querySelector('iframe')?.getAttribute('allow')).toBeNull();
+
+    rerender(<ClerkingEmbed allowMicrophone />);
+    expect(container.querySelector('iframe')?.getAttribute('allow')).toBe('microphone');
+  });
 });

@@ -37,11 +37,11 @@ Wraps any React subtree consuming `<*Embed />` components, `useCrosdatClinical()
 
 ## All 15 Managed Runtime Embeds (`@crosdat/react`)
 
-Every `<*Embed />` accepts `BaseClinicalEmbedProps` (`className`, `iframeTitle`, `minHeightPx`, `appearance`, `patientContext`, `facilityOverrides`, `ai`, `onReady`, `onOutput`, `onSafetyAlert`, `onFeedback`, `onError`):
+Every `<*Embed />` accepts `BaseClinicalEmbedProps` (`className`, `iframeTitle`, `minHeightPx`, `appearance`, `patientContext`, `facilityOverrides`, `ai`, `allowMicrophone`, `onReady`, `onOutput`, `onSafetyAlert`, `onFeedback`, `onError`):
 
 | Component | `EmbedModuleKind` | Module-Specific Props |
 | --- | --- | --- |
-| `<ClerkingEmbed />` | `clerking` | — |
+| `<ClerkingEmbed />` | `clerking` | `allowMicrophone?: boolean` *(inherited from `BaseClinicalEmbedProps`; grants `allow="microphone"` for voice/ambient clerking)* |
 | `<GrowthChartEmbed />` | `growth-chart` | `growthOptions?: GrowthChartEmbedOptions` |
 | `<ClinicalCalculatorsEmbed />` | `clinical-calculators` | `calculatorSlug?: string` |
 | `<DosePrescriberEmbed />` | `dose-prescriber` | `medicationKey?: string` |

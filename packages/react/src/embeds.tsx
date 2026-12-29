@@ -30,6 +30,8 @@ export interface BaseClinicalEmbedProps<TOutput = unknown> {
   facilityOverrides?: FacilityClinicalOverridesInput;
   /** Optional host AI integration options (`crosdat-cloud`, `custom-endpoint`, `host-callbacks`, `disabled`). */
   ai?: ClinicalAiHostOptions;
+  /** Opt-in flag permitting microphone capture (`allow="microphone"`) inside the embedded iframe for voice or ambient clerking. Defaults to `false`. */
+  allowMicrophone?: boolean;
   /** Fired once the runtime module inside the frame is interactive. */
   onReady?: (info: { module: EmbedModuleKind; heightPx: number }) => void;
   /** Fired whenever the module emits a clinical calculation or signed output. */
@@ -59,6 +61,7 @@ function ClinicalModuleEmbedFrame<TOutput>({
   patientContext,
   facilityOverrides,
   ai,
+  allowMicrophone,
   onReady,
   onOutput,
   onSafetyAlert,
@@ -94,6 +97,7 @@ function ClinicalModuleEmbedFrame<TOutput>({
       sessionToken: ctx.sessionToken,
       targetSlug,
       ai,
+      allowMicrophone,
       appearance: mergedAppearance,
       patientContext,
       facilityOverrides: effectiveOverrides,
@@ -121,7 +125,7 @@ function ClinicalModuleEmbedFrame<TOutput>({
       lastOverridesJsonRef.current = undefined;
       lastGrowthOptionsJsonRef.current = undefined;
     };
-  }, [ctx.embedBaseUrl, ctx.apiBaseUrl, ctx.sessionToken, module, targetSlug, aiSerialized]);
+  }, [ctx.embedBaseUrl, ctx.apiBaseUrl, ctx.sessionToken, module, targetSlug, aiSerialized, allowMicrophone]);
 
   const lastAppearanceJsonRef = useRef<string | undefined>(undefined);
   const lastContextJsonRef = useRef<string | undefined>(undefined);

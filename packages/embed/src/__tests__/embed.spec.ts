@@ -539,4 +539,39 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     mounted.unmount();
     container.remove();
   });
+
+  it('sets iframe allow="microphone" only when allowMicrophone is opted in', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+
+    const defaultEmbed = mountClinicalEmbed(container, {
+      module: EmbedModuleKind.CLERKING,
+      sessionToken: 'tok_mic_default',
+    });
+    expect(defaultEmbed.iframe.getAttribute('allow')).toBeNull();
+    defaultEmbed.unmount();
+
+    const micEmbed = mountClinicalEmbed(container, {
+      module: EmbedModuleKind.CLERKING,
+      sessionToken: 'tok_mic_opt_in',
+      allowMicrophone: true,
+    });
+    expect(micEmbed.iframe.getAttribute('allow')).toBe('microphone');
+    micEmbed.unmount();
+
+    const el = document.createElement('crosdat-clinical-embed');
+    el.setAttribute('module', EmbedModuleKind.CLERKING);
+    el.setAttribute('session-token', 'tok_mic_attr');
+    document.body.appendChild(el);
+    expect(el.querySelector('iframe')?.getAttribute('allow')).toBeNull();
+
+    el.setAttribute('allow-microphone', '');
+    expect(el.querySelector('iframe')?.getAttribute('allow')).toBe('microphone');
+
+    el.setAttribute('allow-microphone', 'false');
+    expect(el.querySelector('iframe')?.getAttribute('allow')).toBeNull();
+
+    el.remove();
+    container.remove();
+  });
 });

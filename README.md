@@ -127,7 +127,7 @@ Every module mounts at `https://embed.crosdat.com/embed/<module>#crosdat=<base64
 
 | Module ID (`EmbedModuleKind`) | React Component (`@crosdat/react`) | Purpose |
 | --- | --- | --- |
-| `clerking` | `<ClerkingEmbed />` | Structured paediatric and neonatal clerking, danger-sign triage, and ranked differentials |
+| `clerking` | `<ClerkingEmbed />` | Structured paediatric, neonatal, and obstetric clerking, danger-sign triage, and ranked differentials (pass opt-in `allowMicrophone` or `allow-microphone` to enable `allow="microphone"` for voice/ambient clerking) |
 | `growth-chart` | `<GrowthChartEmbed />` | WHO (0–19y), CDC (0–20y incl. 2022 extended BMI), Fenton Preterm (22–50w), INTERGROWTH-21st, Down, and Turner growth curves |
 | `clinical-calculators` | `<ClinicalCalculatorsEmbed />` | Deterministic bedside calculators (Apgar, Ballard, Downes, Silverman-Andersen, Blantyre, pSOFA, Schwartz eGFR, Holliday-Segar, Bhutani, and more) |
 | `dose-prescriber` | `<DosePrescriberEmbed />` | Weight-, age-, and indication-specific dosing, max-dose capping, continuous IV infusion recipes, ISMP Tall-Man lettering, and WHO AWaRe badges |
