@@ -9,6 +9,7 @@ export const ClinicalMcpResourceUri = {
   MEDICATIONS: 'crosdat://catalog/medications',
   GUIDELINES: 'crosdat://catalog/guidelines',
 } as const;
+/** Canonical MCP Resource URI string. */
 export type ClinicalMcpResourceUri =
   (typeof ClinicalMcpResourceUri)[keyof typeof ClinicalMcpResourceUri];
 

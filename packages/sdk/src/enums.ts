@@ -8,6 +8,7 @@ export const BiologicalSex = {
   INTERSEX: 'INTERSEX',
   UNKNOWN: 'UNKNOWN',
 } as const;
+/** Biological sex identifier string accepted by clinical endpoints. */
 export type BiologicalSex = (typeof BiologicalSex)[keyof typeof BiologicalSex];
 
 /**
@@ -30,14 +31,18 @@ export const EmbedModuleKind = {
   SCAN_VIEWER: 'scan-viewer',
   CAREGIVER_RETURN_SHEET: 'caregiver-return-sheet',
 } as const;
+/** Canonical runtime clinical embed module slug. */
 export type EmbedModuleKind = (typeof EmbedModuleKind)[keyof typeof EmbedModuleKind];
 
 /**
  * Canonical metadata for a runtime clinical embed module.
  */
 export interface EmbedModuleCatalogEntry {
+  /** Canonical module slug (`EmbedModuleKind`). */
   readonly id: EmbedModuleKind;
+  /** Human-readable display label for UI pickers and directories. */
   readonly label: string;
+  /** Exported React wrapper component name in `@crosdat/react`. */
   readonly reactComponent: string;
 }
 
@@ -143,6 +148,7 @@ export const PregnancyContext = {
   POSTPARTUM: 'POSTPARTUM',
   LACTATING: 'LACTATING',
 } as const;
+/** Pregnancy context identifier string. */
 export type PregnancyContext = (typeof PregnancyContext)[keyof typeof PregnancyContext];
 
 /**
@@ -158,6 +164,7 @@ export const ResultInterpretation = {
   ABNORMAL_OTHER: 'ABNORMAL_OTHER',
   INDETERMINATE: 'INDETERMINATE',
 } as const;
+/** Laboratory value interpretation band string. */
 export type ResultInterpretation = (typeof ResultInterpretation)[keyof typeof ResultInterpretation];
 
 /**
@@ -174,6 +181,7 @@ export const ClinicalAiMode = {
   HOST_CALLBACKS: 'host-callbacks',
   DISABLED: 'disabled',
 } as const;
+/** Host AI integration mode string. */
 export type ClinicalAiMode = (typeof ClinicalAiMode)[keyof typeof ClinicalAiMode];
 
 /**
@@ -186,6 +194,7 @@ export const EvidenceAnswerStatus = {
   ANSWERED: 'ANSWERED',
   INSUFFICIENT_CURATED_EVIDENCE: 'INSUFFICIENT_CURATED_EVIDENCE',
 } as const;
+/** Citation-locked evidence Q&A answer status string. */
 export type EvidenceAnswerStatus =
   (typeof EvidenceAnswerStatus)[keyof typeof EvidenceAnswerStatus];
 
@@ -197,6 +206,7 @@ export const TelemetryMode = {
   ANONYMOUS_UX: 'anonymous_ux',
   CLINICAL_INSIGHTS: 'clinical_insights',
 } as const;
+/** Privacy-tiered telemetry mode string. */
 export type TelemetryMode = (typeof TelemetryMode)[keyof typeof TelemetryMode];
 
 /**
@@ -209,6 +219,7 @@ export const AppearanceThemePreset = {
   NEUTRAL_CLINICAL: 'neutral-clinical',
   HIGH_CONTRAST: 'high-contrast',
 } as const;
+/** Built-in visual theme preset identifier string. */
 export type AppearanceThemePreset = (typeof AppearanceThemePreset)[keyof typeof AppearanceThemePreset];
 
 /**
@@ -219,6 +230,7 @@ export const AwareStewardshipCategory = {
   WATCH: 'WATCH',
   RESERVE: 'RESERVE',
 } as const;
+/** WHO AWaRe antibiotic stewardship classification string. */
 export type AwareStewardshipCategory =
   (typeof AwareStewardshipCategory)[keyof typeof AwareStewardshipCategory];
 
@@ -230,6 +242,7 @@ export const ClinicalAlertSeverity = {
   WARNING: 'WARNING',
   CRITICAL: 'CRITICAL',
 } as const;
+/** Clinical alert severity tier string. */
 export type ClinicalAlertSeverity =
   (typeof ClinicalAlertSeverity)[keyof typeof ClinicalAlertSeverity];
 
@@ -244,6 +257,7 @@ export const TerminologySystem = {
   RXNORM: 'rxnorm',
   WHO_ATC: 'atc',
 } as const;
+/** Standard medical terminology system identifier string. */
 export type TerminologySystem = (typeof TerminologySystem)[keyof typeof TerminologySystem];
 
 /**
@@ -254,6 +268,7 @@ export const EarlyWarningScale = {
   NEWS2: 'NEWS2',
   MEOWS: 'MEOWS',
 } as const;
+/** Early-warning deterioration scale identifier string. */
 export type EarlyWarningScale = (typeof EarlyWarningScale)[keyof typeof EarlyWarningScale];
 
 /**
@@ -266,6 +281,7 @@ export const EarlyWarningRiskTier = {
   HIGH: 'HIGH',
   CRITICAL: 'CRITICAL',
 } as const;
+/** Early-warning clinical risk severity tier string. */
 export type EarlyWarningRiskTier =
   (typeof EarlyWarningRiskTier)[keyof typeof EarlyWarningRiskTier];
 
@@ -285,10 +301,11 @@ export const PrescribingAlertCode = {
   DUPLICATE_ACTIVE_ORDER: 'DUPLICATE_ACTIVE_ORDER',
   INTERACTION: 'INTERACTION',
 } as const;
+/** Canonical prescribing safety alert code string. */
 export type PrescribingAlertCode =
   (typeof PrescribingAlertCode)[keyof typeof PrescribingAlertCode];
 
-// TODO: Review localized caregiver return criteria in reference-medical-contents before enabling non-English caregiver sheet locales.
+// Review localized caregiver return criteria before enabling non-English caregiver sheet locales.
 /**
  * Locale identifier accepted by the caregiver urgent-return sheet API.
  * Restricted to English (`'en'`) until localized sources are clinically verified.
@@ -311,6 +328,7 @@ export const CaregiverSheetAgeGroup = {
   MATERNAL: 'MATERNAL',
   ADULT: 'ADULT',
 } as const;
+/** Caregiver urgent-return sheet patient age group string. */
 export type CaregiverSheetAgeGroup =
   (typeof CaregiverSheetAgeGroup)[keyof typeof CaregiverSheetAgeGroup];
 
@@ -321,5 +339,6 @@ export const CaregiverSheetTranslationStatus = {
   CLINICALLY_REVIEWED_SOURCE: 'CLINICALLY_REVIEWED_SOURCE',
   ENGLISH_FALLBACK_PENDING_CLINICAL_REVIEW: 'ENGLISH_FALLBACK_PENDING_CLINICAL_REVIEW',
 } as const;
+/** Caregiver urgent-return sheet translation governance status string. */
 export type CaregiverSheetTranslationStatus =
   (typeof CaregiverSheetTranslationStatus)[keyof typeof CaregiverSheetTranslationStatus];

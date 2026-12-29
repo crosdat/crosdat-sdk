@@ -44,6 +44,7 @@ export const ClinicalMcpToolName = {
   NORMALIZE_CLINICAL_TERM: 'normalize_clinical_term',
   GENERATE_CAREGIVER_RETURN_SHEET: 'generate_caregiver_return_sheet',
 } as const;
+/** Canonical MCP clinical tool identifier string. */
 export type ClinicalMcpToolName =
   (typeof ClinicalMcpToolName)[keyof typeof ClinicalMcpToolName];
 
@@ -745,7 +746,6 @@ export function buildReferenceClinicalMcpTools(
             type: 'string',
             enum: ['NEONATE', 'INFANT', 'CHILD', 'ADOLESCENT', 'MATERNAL', 'ADULT'],
           },
-          // TODO: Review localized caregiver return criteria in reference-medical-contents before enabling non-English caregiver sheet locales.
           language: {
             type: 'string',
             enum: ['en'],

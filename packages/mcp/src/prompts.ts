@@ -8,6 +8,7 @@ export const ClinicalMcpPromptName = {
   NEONATAL_TPN_REVIEW: 'neonatal_tpn_review',
   OBSTETRIC_LABOUR_CHECK: 'obstetric_labour_check',
 } as const;
+/** Canonical MCP Prompt identifier string. */
 export type ClinicalMcpPromptName =
   (typeof ClinicalMcpPromptName)[keyof typeof ClinicalMcpPromptName];
 

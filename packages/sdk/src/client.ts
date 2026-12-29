@@ -482,48 +482,91 @@ export class CrosdatClient implements ClinicalTransport {
         : new HttpClinicalTransport(optionsOrTransport);
   }
 
-  /** @inheritdoc */
+  /**
+   * Mints a short-lived browser embed or thin-slice session token via `POST /v1/sessions`.
+   *
+   * @param input - Target embed module (or `'all'`), allowed origin, and optional DPoP thumbprint.
+   * @returns Short-lived session token, expiration timestamp, and embed host base URL.
+   */
   public createEmbedSession(input: CreateEmbedSessionInput): Promise<EmbedSessionCredentials> {
     return this.transport.createEmbedSession(input);
   }
 
-  /** @inheritdoc */
+  /**
+   * Evaluates emergency/priority triage status, discriminating questions, and
+   * ranked differential candidates via `POST /v1/clerking/evaluate`.
+   *
+   * @param input - De-identified patient demographics, complaints, findings, and facility overrides.
+   * @returns Triage priority, danger-sign alerts, ranked differentials, and citations.
+   */
   public evaluateDifferentials(
     input: EvaluateDifferentialsInput,
   ): Promise<DifferentialEvaluationResult> {
     return this.transport.evaluateDifferentials(input);
   }
 
-  /** @inheritdoc */
+  /**
+   * Computes a weight-, age-, and indication-specific paediatric or neonatal dose
+   * via `POST /v1/dosing/evaluate`.
+   *
+   * @param input - De-identified patient biometrics, medication key, route, and overrides.
+   * @returns Calculated single dose, measurable volume, infusion recipe, safety alerts, and citations.
+   */
   public evaluateDose(input: DoseEvaluationInput): Promise<DoseEvaluationResult> {
     return this.transport.evaluateDose(input);
   }
 
-  /** @inheritdoc */
+  /**
+   * Computes a neonatal Total Parenteral Nutrition (TPN) compounding breakdown and
+   * osmolarity/precipitation safety warnings via `POST /v1/tpn/evaluate`.
+   *
+   * @param input - Neonatal patient context, venous access route, fluid, and macronutrient targets.
+   * @returns Daily bag volumes, infusion rates, osmolarity estimate, warnings, and citations.
+   */
   public evaluateNeonatalTpn(
     input: NeonatalTpnEvaluationInput,
   ): Promise<NeonatalTpnEvaluationResult> {
     return this.transport.evaluateNeonatalTpn(input);
   }
 
-  /** @inheritdoc */
+  /**
+   * Computes anthropometric z-scores, percentiles, and nutritional classifications
+   * via `POST /v1/growth/evaluate`.
+   *
+   * @param input - Biological sex, optional gestational age/profile, and measurement points.
+   * @returns Selected growth standard, indicator z-scores/percentiles, alerts, and citations.
+   */
   public evaluateGrowth(input: GrowthEvaluationInput): Promise<GrowthEvaluationResult> {
     return this.transport.evaluateGrowth(input);
   }
 
-  /** @inheritdoc */
+  /**
+   * Lists deterministic bedside clinical calculators via `GET /v1/calculators`.
+   *
+   * @returns Array of supported clinical calculator metadata summaries.
+   */
   public listCalculators(): Promise<CalculatorSummary[]> {
     return this.transport.listCalculators();
   }
 
-  /** @inheritdoc */
+  /**
+   * Evaluates a single bedside clinical calculator via `POST /v1/calculators/:slug/evaluate`.
+   *
+   * @param input - Calculator slug, typed input parameters, and optional patient context.
+   * @returns Computed score, severity interpretation, safety alerts, and citations.
+   */
   public evaluateCalculator(
     input: CalculatorEvaluationInput,
   ): Promise<CalculatorEvaluationResult> {
     return this.transport.evaluateCalculator(input);
   }
 
-  /** @inheritdoc */
+  /**
+   * Searches curated clinical guidelines and playbooks via `GET /v1/guidelines/search`.
+   *
+   * @param input - De-identified clinical search phrase, optional age filter, and result limit.
+   * @returns Cited guideline passage excerpts matching the query.
+   */
   public searchGuidelines(input: GuidelineSearchInput): Promise<GuidelineSearchResult> {
     return this.transport.searchGuidelines(input);
   }

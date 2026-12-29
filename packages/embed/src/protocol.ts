@@ -26,6 +26,7 @@ export const HostToFrameMessageKind = {
   UPDATE_GROWTH_OPTIONS: 'UPDATE_GROWTH_OPTIONS',
   PING: 'PING',
 } as const;
+/** Discriminator string for messages sent from host page to embed frame. */
 export type HostToFrameMessageKind =
   (typeof HostToFrameMessageKind)[keyof typeof HostToFrameMessageKind];
 
@@ -41,6 +42,7 @@ export const FrameToHostMessageKind = {
   FEEDBACK: 'FEEDBACK',
   ERROR: 'ERROR',
 } as const;
+/** Discriminator string for messages emitted from embed frame to host page. */
 export type FrameToHostMessageKind =
   (typeof FrameToHostMessageKind)[keyof typeof FrameToHostMessageKind];
 

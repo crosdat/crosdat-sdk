@@ -88,7 +88,7 @@ export interface AppliedFacilityOverride {
 export interface FacilityClinicalOverridesInput {
   /** Optional facility identifier for audit provenance. */
   facilityId?: string;
-  /**Formulary stock status and preferred formulations keyed by medication key. */
+  /** Formulary stock status and preferred formulations keyed by medication key. */
   formulary?: Record<
     string,
     {
@@ -153,7 +153,7 @@ export interface AppearanceVariables {
  * Progressive developer customisation contract for crosdat UI embeds.
  */
 export interface AppearanceConfig {
-  /** Named base preset (`crosdat-light`, `crosdat-dark`, `neutral-clinical`, `high-contrast`). */
+  /** Named base preset (`crosdat-light`, `crosdat-dark`, `neutral-dark`, `neutral-clinical`, `high-contrast`). */
   theme?: AppearanceThemePreset;
   /** Semantic CSS design tokens injected onto the embed root. */
   variables?: AppearanceVariables;
@@ -1390,7 +1390,6 @@ export interface CaregiverReturnSheetInput {
   conditionKey?: string;
   /** Optional patient age group label. */
   ageGroup?: CaregiverSheetAgeGroup;
-  // TODO: Review localized caregiver return criteria in reference-medical-contents before enabling non-English caregiver sheet locales.
   /** Optional locale identifier (restricted to `'en'` until localized sources are clinically verified). */
   language?: CaregiverSheetLanguage;
   /** Optional non-PHI facility display footer printed at the bottom of the sheet. */
