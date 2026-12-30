@@ -98,7 +98,7 @@ CROSDAT_API_KEY="ck_live_..." deno run -A npm:@crosdat/mcp
 
 ## Programmatic Composition
 
-Downstream servers can compose additional domain-specific tools, resources, and prompts onto `ClinicalKnowledgeMcpServer` and wire `onTraceContext` for observability:
+Downstream servers can compose additional domain-specific tools, resources, and prompts onto `ClinicalKnowledgeMcpServer` and wire `onTraceContext` and `onClientInfo` (used by `startCliMcpServer` to forward `X-Crosdat-SDK` client attribution on `initialize`):
 
 ```ts
 import { createCrosdatClient } from '@crosdat/sdk';
@@ -116,6 +116,7 @@ const client = createCrosdatClient({
 const server = createClinicalKnowledgeMcpServer({
   transport: client,
   onTraceContext: (ctx) => console.debug('MCP trace:', ctx.traceparent, ctx.method, ctx.toolName),
+  onClientInfo: (info) => console.debug('MCP client:', info.name, info.version),
 }).registerTool({
   name: 'get_formulary_policy_note',
   description: 'Fetches local antimicrobial stewardship contact hours.',

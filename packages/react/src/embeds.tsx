@@ -33,7 +33,7 @@ export interface BaseClinicalEmbedProps<TOutput = unknown> {
   /** Opt-in flag permitting microphone capture (`allow="microphone"`) inside the embedded iframe for voice or ambient clerking. Defaults to `false`. */
   allowMicrophone?: boolean;
   /** Fired once the runtime module inside the frame is interactive. */
-  onReady?: (info: { module: EmbedModuleKind; heightPx: number }) => void;
+  onReady?: (info: { module: EmbedModuleKind; heightPx: number; loadMs?: number }) => void;
   /** Fired whenever the module emits a clinical calculation or signed output. */
   onOutput?: (output: TOutput) => void;
   /** Fired whenever a clinical danger sign or dosing alert triggers. */

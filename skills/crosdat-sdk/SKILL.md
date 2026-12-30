@@ -94,9 +94,10 @@ export function PaediatricPanel({ sessionToken }: { sessionToken: string }) {
 
 ## 3. Framework-Free Web Component & `postMessage` Bridge (`@crosdat/embed`)
 
-- Mounts `<embedOrigin>/embed/<module>#crosdat=<base64url>` inside a sandboxed `<iframe>` (`sandbox="allow-scripts allow-same-origin allow-forms"`, `referrerpolicy="no-referrer"`).
+- Mounts `<embedOrigin>/embed/<module>#crosdat=<base64url>` inside a sandboxed `<iframe>` (`sandbox="allow-scripts allow-same-origin allow-forms"`, `referrerpolicy="no-referrer"`, plus opt-in `allow="microphone"` only when `allowMicrophone: true` or boolean attribute `allow-microphone` is set).
 - `consumeBootstrapFragment()` scrubs `#crosdat=` immediately via `history.replaceState`.
 - Every `postMessage` packet validates `event.origin`, `channel: 'crosdat.clinical.embed.v1'`, and `channelNonce`.
+- `READY` (`onReady`) includes optional `loadMs` timing; `client.sendEmbedTelemetry(input)` reports non-billed PHI-free lifecycle beacons, and HTTP requests carry `X-Crosdat-SDK` client attribution.
 - **Theme presets (`AppearanceThemePreset`):** `crosdat-light`, `crosdat-dark`, `neutral-dark`, `neutral-clinical`, `high-contrast`.
 - **DOM `CustomEvent`s:** `crosdat:ready`, `crosdat:output`, `crosdat:alert`, `crosdat:analytics`, `crosdat:feedback`, `crosdat:error`.
 

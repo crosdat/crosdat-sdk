@@ -25,7 +25,7 @@ deno add npm:@crosdat/sdk
 
 Subpath exports:
 
-- `@crosdat/sdk` — `CrosdatClient`, `HttpClinicalTransport`, `createCrosdatClient`, `DEFAULT_API_BASE_URL`, `CrosdatApiError`, enums, DPoP helpers, and TypeScript DTOs.
+- `@crosdat/sdk` — `CrosdatClient`, `HttpClinicalTransport`, `createCrosdatClient`, `DEFAULT_API_BASE_URL`, `CROSDAT_SDK_VERSION`, `CrosdatApiError`, enums, DPoP helpers, and TypeScript DTOs (`EmbedTelemetryInput`, etc.).
 - `@crosdat/sdk/dpop` — Standalone RFC 9449 DPoP proof utilities (`createDpopKeyPair`, `getOrCreateSessionDpopKeyPair`, `computeJwkThumbprint`, `normalizeDpopHtu`, `signDpopProof`, `verifyDpopProof`, `encodeBase64Url`, `decodeBase64Url`).
 - `@crosdat/sdk/types` — Pure TypeScript type contracts.
 
@@ -37,7 +37,7 @@ Subpath exports:
 | **Server-to-server (Sandbox)** | `ck_test_*` | Non-production backends (10 RPM / 2,000 monthly evals, up to 2 origins) | `Authorization: Bearer ck_test_...` |
 | **Browser Embed / Thin-Slice** | `sessionToken` | Browser runtimes (minted via `createEmbedSession`) | `Authorization: DPoP <sessionToken>` + `DPoP: <dpop+jwt>` |
 
-When `sessionToken` is passed to `createCrosdatClient({ sessionToken })`, `enableDpop` defaults to `true`. `HttpClinicalTransport` lazily creates or reuses a non-extractable ECDSA P-256 WebCrypto keypair (`getOrCreateSessionDpopKeyPair`, persisted in IndexedDB `crosdat-dpop-keys` with Web Locks coordination), binds `ath` and `cnf.jkt` (RFC 7638), and automatically echoes `DPoP-Nonce` rotation headers.
+When `sessionToken` is passed to `createCrosdatClient({ sessionToken })`, `enableDpop` defaults to `true`. `HttpClinicalTransport` lazily creates or reuses a non-extractable ECDSA P-256 WebCrypto keypair (`getOrCreateSessionDpopKeyPair`, persisted in IndexedDB `crosdat-dpop-keys` with Web Locks coordination), binds `ath` and `cnf.jkt` (RFC 7638), echoes `DPoP-Nonce` rotation headers, and stamps `X-Crosdat-SDK: <clientName>/<clientVersion>` (`setClientInfo(name, version)`).
 
 Never bundle `ck_live_*` or `ck_test_*` API keys into browser code.
 
@@ -45,7 +45,7 @@ Never bundle `ck_live_*` or `ck_test_*` API keys into browser code.
 
 | Group | Methods & Endpoints |
 | --- | --- |
-| **Sessions & Feedback** | `createEmbedSession` (`POST /sessions`), `submitFeedback` (`POST /feedback`) |
+| **Sessions, Telemetry & Feedback** | `createEmbedSession` (`POST /sessions`), `sendEmbedTelemetry` (`POST /embeds/telemetry`), `submitFeedback` (`POST /feedback`) |
 | **Clerking & Guidelines** | `evaluateDifferentials` (`POST /clerking/evaluate`), `listClerkingComplaints` (`GET /clerking/complaints`), `searchGuidelines` (`GET /guidelines/search`), `listGuidelineCatalog` (`GET /guidelines/catalog`), `askClinicalEvidence` (`POST /evidence/ask`) |
 | **Dosing, Safety & TPN** | `evaluateDose` (`POST /dosing/evaluate`), `listDosingMedications` (`GET /dosing/medications`), `checkPrescribingSafety` (`POST /prescribing/check-safety`), `evaluateNeonatalTpn` (`POST /tpn/evaluate`) |
 | **Growth & Calculators** | `evaluateGrowth` (`POST /growth/evaluate`), `listGrowthStandards` (`GET /growth/standards`), `listCalculators` (`GET /calculators`), `evaluateCalculator` (`POST /calculators/:slug/evaluate`) |
