@@ -141,6 +141,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://embed.crosdat.com',
+        source: mounted.iframe.contentWindow,
         data: {
           channel: CROSDAT_EMBED_CHANNEL,
           channelNonce: mounted.channelNonce,
@@ -165,6 +166,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://embed.crosdat.com',
+        source: mounted.iframe.contentWindow,
         data: {
           channel: CROSDAT_EMBED_CHANNEL,
           channelNonce: mounted.channelNonce,
@@ -187,6 +189,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://embed.crosdat.com',
+        source: mounted.iframe.contentWindow,
         data: {
           channel: CROSDAT_EMBED_CHANNEL,
           channelNonce: mounted.channelNonce,
@@ -248,6 +251,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://portal.example.org',
+        source: window.parent,
         data: {
           channel: CROSDAT_EMBED_CHANNEL,
           channelNonce: 'frame-nonce-42',
@@ -265,6 +269,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://portal.example.org',
+        source: window.parent,
         data: {
           channel: CROSDAT_EMBED_CHANNEL,
           channelNonce: 'frame-nonce-42',
@@ -318,6 +323,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://embed.crosdat.com',
+        source: iframe!.contentWindow,
         data: {
           channel: CROSDAT_EMBED_CHANNEL,
           channelNonce: decoded!.channelNonce,
@@ -448,6 +454,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://embed.crosdat.com',
+        source: iframe!.contentWindow,
         data: {
           channel: CROSDAT_EMBED_CHANNEL,
           channelNonce: decoded!.channelNonce,
@@ -521,6 +528,7 @@ describe('@crosdat/embed host, protocol, and frame bridge', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         origin: 'https://embed.crosdat.com',
+        source: mounted.iframe.contentWindow,
         data: {
           channel: CROSDAT_EMBED_CHANNEL,
           channelNonce: mounted.channelNonce,

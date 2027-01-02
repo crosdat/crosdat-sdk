@@ -199,6 +199,16 @@ const consumedBootstrapByWindow = new WeakMap<
  * @param win - Target `Window` inside the runtime embed iframe.
  * @returns Decoded {@link EmbedBootstrapPayload}, or `null` if no bootstrap hash is present.
  */
+function isValidHttpOrigin(raw: unknown): raw is string {
+  if (typeof raw !== 'string' || raw.length === 0 || raw === '*' || raw === 'null') return false;
+  try {
+    const parsed = new URL(raw);
+    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.origin === raw;
+  } catch {
+    return false;
+  }
+}
+
 export function consumeBootstrapFragment(win: Window = window): EmbedBootstrapPayload | null {
   const pathKey = `${win.location?.pathname ?? ''}${win.location?.search ?? ''}`;
   const rawHash = win.location.hash;
@@ -206,19 +216,38 @@ export function consumeBootstrapFragment(win: Window = window): EmbedBootstrapPa
     const cached = consumedBootstrapByWindow.get(win);
     return cached && cached.pathKey === pathKey ? cached.payload : null;
   }
-  const token = rawHash.slice('#crosdat='.length);
-  const normalized = token.replace(/-/g, '+').replace(/_/g, '/');
-  const padLen = (4 - (normalized.length % 4)) % 4;
-  const binary = atob(normalized + '='.repeat(padLen));
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  const parsed = JSON.parse(new TextDecoder().decode(bytes)) as EmbedBootstrapPayload;
-  consumedBootstrapByWindow.set(win, { pathKey, payload: parsed });
 
-  if (win.history?.replaceState) {
-    win.history.replaceState(null, '', pathKey);
+  let validated: EmbedBootstrapPayload | null = null;
+  try {
+    const token = rawHash.slice('#crosdat='.length);
+    const normalized = token.replace(/-/g, '+').replace(/_/g, '/');
+    const padLen = (4 - (normalized.length % 4)) % 4;
+    const binary = atob(normalized + '='.repeat(padLen));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Partial<EmbedBootstrapPayload>;
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      isValidHttpOrigin(parsed.parentOrigin) &&
+      typeof parsed.channelNonce === 'string' &&
+      parsed.channelNonce.trim().length > 0 &&
+      typeof parsed.module === 'string' &&
+      parsed.module.trim().length > 0 &&
+      typeof parsed.sessionToken === 'string' &&
+      parsed.sessionToken.trim().length > 0
+    ) {
+      validated = parsed as EmbedBootstrapPayload;
+      consumedBootstrapByWindow.set(win, { pathKey, payload: validated });
+    }
+  } catch {
+    validated = null;
+  } finally {
+    if (win.history?.replaceState) {
+      win.history.replaceState(null, '', pathKey);
+    }
   }
-  return parsed;
+  return validated;
 }

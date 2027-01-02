@@ -92,7 +92,12 @@ function generateNonce(): string {
   if (globalThis.crypto?.randomUUID) {
     return globalThis.crypto.randomUUID();
   }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  if (globalThis.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  throw new Error('Secure random generator unavailable for embed channel nonce.');
 }
 
 /**
@@ -137,7 +142,11 @@ export function mountClinicalEmbed(
   const iframe = container.ownerDocument.createElement('iframe');
   iframe.src = `${parsedEmbedUrl.toString()}${fragment}`;
   iframe.title = options.iframeTitle ?? `crosdat ${options.module}`;
-  iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+  const sandboxTokens =
+    options.module === 'caregiver-return-sheet'
+      ? 'allow-scripts allow-same-origin allow-forms allow-modals'
+      : 'allow-scripts allow-same-origin allow-forms';
+  iframe.setAttribute('sandbox', sandboxTokens);
   if (options.allowMicrophone === true) {
     iframe.setAttribute('allow', 'microphone');
   }
@@ -174,7 +183,7 @@ export function mountClinicalEmbed(
 
   const onMessage = (event: MessageEvent<unknown>): void => {
     if (event.origin !== targetOrigin) return;
-    if (iframe.contentWindow && event.source && event.source !== iframe.contentWindow) return;
+    if (!iframe.contentWindow || event.source !== iframe.contentWindow) return;
     if (!event.data || typeof event.data !== 'object') return;
     const data = event.data as Partial<FrameToHostMessage>;
     if (data.channel !== CROSDAT_EMBED_CHANNEL || data.channelNonce !== channelNonce) {

@@ -496,6 +496,52 @@ export class ClinicalKnowledgeMcpServer {
               },
             };
           }
+          const toolDef = this.listTools().find((t) => t.name === toolName);
+          if (toolDef?.inputSchema && typeof toolDef.inputSchema === 'object') {
+            const schema = toolDef.inputSchema as {
+              required?: string[];
+              properties?: Record<string, { type?: string }>;
+            };
+            for (const reqKey of schema.required ?? []) {
+              if (toolArgs[reqKey] === undefined || toolArgs[reqKey] === null) {
+                return {
+                  jsonrpc: '2.0',
+                  id: request.id,
+                  error: {
+                    code: -32602,
+                    message: `Invalid params: missing required argument \`${reqKey}\`.`,
+                  },
+                };
+              }
+            }
+            if (schema.properties) {
+              for (const [propKey, propSchema] of Object.entries(schema.properties)) {
+                const val = toolArgs[propKey];
+                if (val === undefined || !propSchema?.type) continue;
+                const allowedTypes = Array.isArray(propSchema.type) ? propSchema.type : [propSchema.type];
+                const matches = allowedTypes.some(
+                  (expected) =>
+                    (expected === 'null' && val === null) ||
+                    (expected === 'string' && typeof val === 'string') ||
+                    (expected === 'number' && typeof val === 'number' && Number.isFinite(val)) ||
+                    (expected === 'integer' && typeof val === 'number' && Number.isInteger(val)) ||
+                    (expected === 'boolean' && typeof val === 'boolean') ||
+                    (expected === 'array' && Array.isArray(val)) ||
+                    (expected === 'object' && typeof val === 'object' && val !== null && !Array.isArray(val))
+                );
+                if (!matches && val !== null) {
+                  return {
+                    jsonrpc: '2.0',
+                    id: request.id,
+                    error: {
+                      code: -32602,
+                      message: `Invalid params: argument \`${propKey}\` must be of type ${allowedTypes.join(' | ')}.`,
+                    },
+                  };
+                }
+              }
+            }
+          }
           const result = await this.callTool(toolName, toolArgs);
           return {
             jsonrpc: '2.0',
@@ -692,6 +738,17 @@ export async function handleMcpHttpRequest(
     };
   }
 
+  const MAX_MCP_BATCH_SIZE = 20;
+  const isValidRpcEnvelope = (item: unknown): item is JsonRpcRequest =>
+    Boolean(
+      item &&
+        typeof item === 'object' &&
+        !Array.isArray(item) &&
+        (item as { jsonrpc?: unknown }).jsonrpc === '2.0' &&
+        typeof (item as { method?: unknown }).method === 'string' &&
+        (item as { method: string }).method.length > 0
+    );
+
   const processSingle = async (
     rpc: JsonRpcRequest,
   ): Promise<{ response: JsonRpcResponse | null; traceparent?: string }> => {
@@ -711,7 +768,27 @@ export async function handleMcpHttpRequest(
   };
 
   if (Array.isArray(parsedBody)) {
-    const items = await Promise.all(parsedBody.map((item) => processSingle(item as JsonRpcRequest)));
+    if (parsedBody.length === 0 || parsedBody.length > MAX_MCP_BATCH_SIZE || !parsedBody.every(isValidRpcEnvelope)) {
+      return {
+        status: 400,
+        headers: {
+          'Content-Type': 'application/json',
+          'MCP-Protocol-Version': protocolVersion,
+        },
+        body: {
+          jsonrpc: '2.0',
+          id: null,
+          error: {
+            code: -32600,
+            message:
+              parsedBody.length > MAX_MCP_BATCH_SIZE
+                ? `Invalid Request: batch size exceeds maximum of ${MAX_MCP_BATCH_SIZE}.`
+                : 'Invalid Request',
+          },
+        },
+      };
+    }
+    const items = await Promise.all(parsedBody.map((item) => processSingle(item)));
     const replies = items
       .map((item) => item.response)
       .filter((r): r is JsonRpcResponse => r !== null);
@@ -727,7 +804,22 @@ export async function handleMcpHttpRequest(
     return { status: 200, headers: responseHeaders, body: replies };
   }
 
-  const { response, traceparent } = await processSingle(parsedBody as JsonRpcRequest);
+  if (!isValidRpcEnvelope(parsedBody)) {
+    return {
+      status: 400,
+      headers: {
+        'Content-Type': 'application/json',
+        'MCP-Protocol-Version': protocolVersion,
+      },
+      body: {
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32600, message: 'Invalid Request' },
+      },
+    };
+  }
+
+  const { response, traceparent } = await processSingle(parsedBody);
   const responseHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
     'MCP-Protocol-Version': protocolVersion,

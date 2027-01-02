@@ -42,6 +42,14 @@ const APPEARANCE_CSS_VAR_MAP: Record<string, string> = {
  * @param root - Target element (defaults to `document.documentElement`).
  * @param appearance - Developer-supplied appearance tokens and theme preset.
  */
+function isSafeCssValue(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 200) return false;
+  if (/[;{}<>]/.test(trimmed)) return false;
+  if (/url\s*\(|expression\s*\(|@import/i.test(trimmed)) return false;
+  return true;
+}
+
 export function applyAppearanceToElement(
   root: HTMLElement,
   appearance: AppearanceConfig | undefined,
@@ -56,7 +64,7 @@ export function applyAppearanceToElement(
   if (appearance.variables) {
     for (const [key, cssVar] of Object.entries(APPEARANCE_CSS_VAR_MAP)) {
       const val = (appearance.variables as Record<string, string | undefined>)[key];
-      if (typeof val === 'string' && val.trim().length > 0) {
+      if (typeof val === 'string' && isSafeCssValue(val)) {
         root.style.setProperty(cssVar, val.trim());
       }
     }
@@ -143,6 +151,7 @@ export function createEmbedFrameReceiver(
   const onMessage = (event: MessageEvent<unknown>): void => {
     if (!bootstrap) return;
     if (event.origin !== bootstrap.parentOrigin) return;
+    if (!win.parent || event.source !== win.parent) return;
     if (!event.data || typeof event.data !== 'object') return;
     const data = event.data as Partial<HostToFrameMessage>;
     if (data.channel !== CROSDAT_EMBED_CHANNEL || data.channelNonce !== bootstrap.channelNonce) {
@@ -187,10 +196,12 @@ export function createEmbedFrameReceiver(
   win.addEventListener('message', onMessage);
 
   let resizeObserver: ResizeObserver | undefined;
+  let lastSentHeight = 0;
   if (typeof ResizeObserver !== 'undefined' && win.document?.body) {
     resizeObserver = new ResizeObserver(() => {
-      const nextHeight = win.document.documentElement.scrollHeight;
-      if (nextHeight > 0) {
+      const nextHeight = Math.round(win.document.body.getBoundingClientRect().height || win.document.documentElement.scrollHeight);
+      if (nextHeight > 0 && nextHeight !== lastSentHeight) {
+        lastSentHeight = nextHeight;
         send({ kind: FrameToHostMessageKind.RESIZE, heightPx: nextHeight });
       }
     });
